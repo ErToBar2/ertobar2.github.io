@@ -82,12 +82,12 @@
 }
 .benchmark-preparation { margin-bottom: .9rem; padding: .8rem 1rem; border: 1px solid var(--ku-line); border-radius: 8px; background: var(--ku-wash); }
 .benchmark-preparation summary { cursor: pointer; color: var(--ku-blue); font-weight: 700; }
-.benchmark-preparation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.1rem 1.5rem; margin-top: .9rem; }
 .benchmark-preparation h3 { color: var(--ku-blue); font-size: 1rem; letter-spacing: 0; }
 .benchmark-preparation p, .benchmark-preparation pre { margin: .5rem 0 0; font-size: .9rem; }
 .benchmark-preparation pre { padding: .65rem; background: white; border: 1px solid var(--ku-line); border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.benchmark-preparation-steps { margin: .5rem 0 0; padding-inline-start: 1.25rem; font-size: .9rem; }
-.benchmark-preparation-steps li + li { margin-top: .55rem; }
+.benchmark-preparation-steps { margin: .9rem 0 0; padding-inline-start: 1.5rem; font-size: .9rem; }
+.benchmark-preparation-steps > li::marker { color: var(--ku-blue); font-weight: 700; }
+.benchmark-preparation-steps > li + li { margin-top: 1rem; }
 #benchmark-preview-sample a { margin-inline-start: .65rem; white-space: nowrap; }
 .benchmark-upload { flex: 1 0 100%; min-width: 0; }
 .benchmark-dropzone {

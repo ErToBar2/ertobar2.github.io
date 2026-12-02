@@ -86,6 +86,9 @@ per ZIP. The scorer accepts up to 24 million cell rows and 20,000 groups.
 
 ## 2D validation and test
 
+Run BR-05 test inference on the original photographs in `BR-05/1_images`.
+For tile-based inference, stitch the outputs onto each photograph's native grid.
+
 Use a ZIP with exactly `manifest.json` and UTF-8 `predictions.jsonl` at its
 root. Download the frame manifest from the project page for the selected
 track. Save its `submission_manifest` object as `manifest.json`. It binds

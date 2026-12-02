@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
 <meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
 <title>Labell3D × UBID-ER-3D · WACV 2027</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-combined">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-workflow">
 <script src="assets/site-config.js" defer></script><script src="assets/main.js" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/leaderboard.js?v=br05-upload-ux" defer></script><script src="assets/benchmark.js?v=br05-combined" defer></script>
 <link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
@@ -116,7 +116,8 @@
 </section>
 <section class="tiled-export" aria-labelledby="tiled-export-title">
   <h2 id="tiled-export-title">Tiled export</h2>
-  <p><a href="#hero-labell3d">Labell<span class="project-3d">3D</span></a> exports the same image tiles with manual labels, all reprojected labels, or quality-screened labels. Blue marks exposed rebar used for training. Amber marks reprojected regions excluded from training after the quality check.</p>
+  <p><a href="#hero-labell3d">Labell<span class="project-3d">3D</span></a> exports the same image tiles with manual labels, all reprojected labels, or quality-screened labels. Blue marks exposed rebar used for training. Orange marks reprojections that failed the quality check.</p>
+  <p>The quality-screened export (C) marks these orange regions as <strong>class 255 (ignore)</strong>. Use 255 as the ignore value so the training loss and validation metrics skip those pixels.</p>
   <section class="tiled-example" aria-labelledby="tile-coverage-title">
     <h3 id="tile-coverage-title">How reprojection expands label coverage</h3>
     <div class="tiled-grid">
@@ -129,7 +130,7 @@
         <figcaption><strong>B · All projections</strong><span>Manual labels are mapped onto the 3D mesh, grouped by physical damage instance, and reprojected into every registered view that sees the surface.</span></figcaption>
       </figure>
       <figure>
-        <button type="button" class="tile-zoom" aria-label="Enlarge the quality-screened example" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/048246-c.webp" width="1216" height="1120" alt="The same parapet tile with retained labels in blue and ignored reprojections in amber" loading="lazy"></button>
+        <button type="button" class="tile-zoom" aria-label="Enlarge the quality-screened example" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/048246-c.webp" width="1216" height="1120" alt="The same parapet tile with retained labels in blue and ignored reprojections in orange" loading="lazy"></button>
         <figcaption><strong>C · Quality-screened</strong><span><a href="#hero-labell3d">Labell<span class="project-3d">3D</span></a> checks whether each reprojection has enough visible detail to train a damage detector. A geometrically valid projection can still be ignored if the image evidence is too weak.</span></figcaption>
       </figure>
     </div>
@@ -160,12 +161,12 @@
         <figcaption><strong>Prediction in the first view</strong><span>Blue marks the part detected in this image.</span></figcaption>
       </figure>
       <figure>
-        <button type="button" class="tile-zoom" aria-label="Enlarge the prediction in the second view" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/multiview-2.webp" width="220" height="129" alt="The second BR-05 view with its complementary exposed rebar prediction mask in amber" loading="lazy"></button>
-        <figcaption><strong>Prediction in the second view</strong><span>Amber marks a prediction that extends into another part of the damage.</span></figcaption>
+        <button type="button" class="tile-zoom" aria-label="Enlarge the prediction in the second view" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/multiview-2.webp" width="220" height="129" alt="The second BR-05 view with its complementary exposed rebar prediction mask in orange" loading="lazy"></button>
+        <figcaption><strong>Prediction in the second view</strong><span>Orange marks a prediction that extends into another part of the damage.</span></figcaption>
       </figure>
       <figure>
-        <button type="button" class="tile-zoom" aria-label="Enlarge the combined prediction in the third view" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/multiview-3.webp" width="377" height="222" alt="The combined mask projected into a third BR-05 view, with the two contributions in blue and amber and their overlap in violet" loading="lazy"></button>
-        <figcaption><strong>Combined prediction in a third view</strong><span>Blue and amber show the two contributions. Violet marks their overlap.</span></figcaption>
+        <button type="button" class="tile-zoom" aria-label="Enlarge the combined prediction in the third view" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/multiview-3.webp" width="377" height="222" alt="The combined mask projected into a third BR-05 view, with the two contributions in blue and orange and their overlap in violet" loading="lazy"></button>
+        <figcaption><strong>Combined prediction in a third view</strong><span>Blue and orange show the two contributions. Violet marks their overlap.</span></figcaption>
       </figure>
     </div>
   </section>
@@ -219,50 +220,47 @@
 </div>
 <details class="benchmark-preparation">
   <summary>How to prepare a prediction ZIP</summary>
-  <div class="benchmark-preparation-grid">
-    <section aria-labelledby="prepare-2d-title">
-      <h3 id="prepare-2d-title">2D · Full-image masks</h3>
-      <ol class="benchmark-preparation-steps">
-        <li><strong>Prepare full-image masks.</strong> In a <code>masks</code> folder, save <code>&lt;frame_id&gt;.png</code> for each frame with predictions. Use single-channel PNGs at the original image dimensions, with 0 for background and 1 for exposed rebar. One-bit PNGs also work. Stitch tile predictions into full-image masks first. The benchmark reference supplies the ignore regions.</li>
-        <li><strong>Save the downloads beside <code>masks</code>.</strong> Download the <a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> and the <a download href="assets/benchmark/pack-br05-2d.py?v=br05-combined">PNG-to-ZIP converter</a> into the parent folder. The scorer evaluates all 2,329 listed frames and treats missing masks as no detections. All-zero PNGs are optional for 2D.
-          <pre><code>predictions/
-  masks/             ← your PNGs
-  br05-frames.json
-  pack-br05-2d.py</code></pre>
-        </li>
-        <li><strong>Make the ZIP.</strong> Open a terminal in <code>predictions</code> and run the commands below. The converter saves <code>br05-2d.zip</code> beside <code>masks</code>.
-          <pre><code>python -m pip install numpy pillow
+  <ol class="benchmark-preparation-steps">
+    <li>
+      <h3>Run your model on the original BR-05 images</h3>
+      <p>Download all ZIP parts under <strong>Bridges / BR-05</strong> in the <a href="https://doi.org/10.48804/V7O2ED">KU Leuven data repository</a> and extract them as <code>Project/BR-05</code>. Run inference on all <strong>2,329 full-resolution photographs</strong> in <code>Project/BR-05/1_images</code>. If your model uses tiles, split those original photographs for inference and stitch the predictions back to each photograph’s original pixel grid.</p>
+    </li>
+    <li>
+      <h3>Save full-image masks for both tracks</h3>
+      <p>Save the <a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> in <code>Project/Prediction</code>. Use it to check the frame IDs and sizes. Write each <code>&lt;frame_id&gt;.png</code> to <code>Project/Prediction/masks</code> as a native-size, single-channel binary mask with 0 for background and 1 for exposed rebar. One-bit PNGs also work. The benchmark reference supplies its own ignore regions.</p>
+      <p>For 2D, all-zero PNGs are optional. The scorer evaluates every frame and treats omitted masks as no detections. For 3D, include one PNG for every registered image, using an all-zero mask when the model finds no damage.</p>
+    </li>
+    <li>
+      <h3 id="prepare-2d-title">Create the 2D ZIP</h3>
+      <p>For a standalone 2D ZIP, save the <a download href="assets/benchmark/pack-br05-2d.py?v=br05-combined">PNG-to-ZIP converter</a> beside <code>br05-frames.json</code> in <code>Project/Prediction</code> and run these commands from that folder. For one combined ZIP from Labell<span class="project-3d">3D</span>, continue directly to step 4.</p>
+      <pre><code>python -m pip install numpy pillow
 python pack-br05-2d.py br05-frames.json masks br05-2d.zip</code></pre>
-        </li>
-        <li><strong>Upload.</strong> Drop <code>br05-2d.zip</code> below. To package an existing 3D ZIP with your masks, add <code>--3d-zip br05-3d.zip</code> and choose a new output name such as <code>br05-combined.zip</code>.</li>
-      </ol>
-      <p>The ZIP contains <code>manifest.json</code> and <code>predictions.jsonl</code>. Each prediction is a raster mask encoded as compressed COCO run lengths. Labell3D can export polygon labels separately. Use the PNG masks for this converter.</p>
-    </section>
-    <section aria-labelledby="prepare-3d-title">
-      <h3 id="prepare-3d-title">3D and combined ZIPs</h3>
-      <ol class="benchmark-preparation-steps">
-        <li><strong>Download and arrange.</strong> Download all ZIP parts under <strong>Bridges / BR-05</strong> in the <a href="https://doi.org/10.48804/V7O2ED">KU Leuven data repository</a>. Extract the bridge as <code>Project/BR-05</code> and extract the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-combined">Labell<span class="project-3d">3D</span> 0.9.5 benchmark build</a> into <code>Project</code>.
-          <pre><code>Project/
+      <p>The converter stores the raster masks as compressed COCO run lengths in <code>predictions.jsonl</code>. Polygon export is optional.</p>
+    </li>
+    <li>
+      <h3 id="prepare-3d-title">Add 3D projections from the same masks (optional)</h3>
+      <p>Download the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-combined">Labell<span class="project-3d">3D</span> 0.9.5 benchmark build</a> and extract it into <code>Project</code>. Labell<span class="project-3d">3D</span> reads the masks you saved in step 2, applies the paper’s mask cleanup, and projects the results onto the BR-05 mesh.</p>
+      <pre><code>Project/
   BR-05/
     1_images/
     2_cameras/cameras.csv
     3_model/
   Standalone/Labell3D-0.9.5/
   Prediction/
-    masks/
-      &lt;frame_id&gt;.png
-    polygons_json/  (optional)</code></pre>
-        </li>
-        <li><strong>Add masks.</strong> Put one full-resolution binary prediction PNG per frame in <code>Prediction/masks</code>. The CLI applies the paper's mask cleanup. To include the paper's high-confidence single-view rule, add the matching Labell3D region score JSON files in <code>Prediction/polygons_json</code>. With PNGs alone, the refinement uses support from multiple views.</li>
-        <li><strong>Project and export.</strong> With Python 3.12 and a driver that supports OpenGL 4.3, run this from <code>Project</code> in PowerShell. It saves a reviewable project and packages the original 2D masks together with the refined 3D projections.
-          <pre><code>&amp; ".\Standalone\Labell3D-0.9.5\Start Labell3d.bat" `
+    masks/&lt;frame_id&gt;.png  (from step 2)
+    polygons_json/       (optional region scores)</code></pre>
+      <p>If you have the matching region score JSON files for every image, put them in <code>Prediction/polygons_json</code> to enable the paper’s high-confidence single-view rule. PNG-only runs use support from multiple views.</p>
+      <p>With Python 3.12 and an OpenGL 4.3 driver, run this in PowerShell from <code>Project</code>.</p>
+      <pre><code>&amp; ".\Standalone\Labell3D-0.9.5\Start Labell3d.bat" `
   benchmark-project --workspace "$PWD"</code></pre>
-        </li>
-        <li><strong>Upload.</strong> Drop the printed <code>BR-05-combined-submission.zip</code> below. The command also saves both single-track ZIPs, so you can select those together if the combined ZIP exceeds the upload limit. Add <code>--surface-only</code> to export just 3D.</li>
-      </ol>
-      <p>For a custom projection pipeline, use the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 3D grid and manifest</a> and follow the <a href="assets/benchmark/submission-format.md">mesh-cell and ZIP specification</a>.</p>
-    </section>
-  </div>
+      <p>The command saves a reviewable project, a combined ZIP containing the input 2D masks and refined 3D projections, and a ZIP for each track. Add <code>--surface-only</code> if you already have a 2D ZIP and want to export just 3D.</p>
+      <p>For a custom projection pipeline, use the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 3D grid and manifest</a> and the <a href="assets/benchmark/submission-format.md">mesh-cell and ZIP specification</a>.</p>
+    </li>
+    <li>
+      <h3>Upload and review</h3>
+      <p>For a single track, drop the 2D or 3D ZIP. For both tracks, drop <code>BR-05-combined-submission.zip</code> or select the separate 2D and 3D ZIPs together. Use the separate ZIPs if the combined ZIP exceeds 32 MiB.</p>
+    </li>
+  </ol>
 </details>
 <p id="benchmark-preview-sample" hidden>Try the paper predictions <a data-sample-track="2d-test" hidden>Download 2D ZIP</a> <a data-sample-track="3d" hidden>Download 3D ZIP</a></p>
 <form id="benchmark-form" class="benchmark-form" hidden>
