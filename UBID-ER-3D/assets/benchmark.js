@@ -135,6 +135,8 @@
         const [track] = tracks;
         document.getElementById("benchmark-upload-hint").textContent = `Add a ${trackName(track)} prediction ZIP.`;
         fileInput.multiple = false;
+      } else if (!benchmark.combined_upload_supported) {
+        document.getElementById("benchmark-upload-hint").textContent = "Add one ZIP per track to publish both on one leaderboard row. You can also submit either ZIP on its own.";
       }
       const limit = benchmark.maximum_upload_bytes;
       document.getElementById("benchmark-upload-limit").textContent = `Maximum ${limit / 2 ** 20} MiB per ZIP.`;
@@ -148,13 +150,14 @@
 
       function renderUploads() {
         fileList.hidden = uploads.length === 0;
-        dropzone.disabled = busy || uploads.length === tracks.size;
+        dropzone.disabled = busy || uploads.length === tracks.size || uploads.some(upload => upload.scores?.length === 2);
         button.disabled = busy || uploads.length === 0;
-        button.textContent = uploads.length && uploads.every(upload => upload.report) ? "Score again" : "Score submission";
+        button.textContent = uploads.length && uploads.every(upload => upload.scores) ? "Score again" : "Score submission";
         fileList.replaceChildren(...uploads.map(upload => {
           const item = document.createElement("li");
           const info = element("div");
-          const message = element("small", upload.error || (upload.report ? `${trackName(upload.report.track)} scored` : "Ready to score"));
+          const scoredTracks = upload.scores?.map(({report}) => trackName(report.track)).join(" and ");
+          const message = element("small", upload.error || (scoredTracks ? `${scoredTracks} scored` : "Ready to score"));
           if (upload.error) message.className = "benchmark-file-error";
           info.append(element("strong", upload.file.name), message);
           const remove = element("button", "Remove");
@@ -175,12 +178,11 @@
       }
 
       function updateResults() {
-        const scored = uploads.filter(upload => upload.report)
+        const scored = uploads.flatMap(upload => upload.scores || [])
           .sort((a, b) => a.report.track.localeCompare(b.report.track));
-        showScores(scored.map(upload => upload.report));
-        if (scored.length && scored.length === uploads.length) {
-          const publications = scored.map(({report, receipt}) => ({report, receipt}));
-          document.dispatchEvent(new CustomEvent("benchmark:scored", {detail: publications}));
+        showScores(scored.map(({report}) => report));
+        if (scored.length && uploads.every(upload => upload.scores)) {
+          document.dispatchEvent(new CustomEvent("benchmark:scored", {detail: scored}));
         } else {
           document.dispatchEvent(new Event("benchmark:cleared"));
         }
@@ -194,9 +196,9 @@
           status.textContent = `${invalid.name} must be a non-empty ZIP of at most ${limit / 2 ** 20} MiB.`;
           return;
         }
-        if (uploads.length + incoming.length > tracks.size) {
+        if (uploads.length + incoming.length > tracks.size || uploads.some(upload => upload.scores?.length === 2)) {
           status.textContent = tracks.size === 2
-            ? "Add up to two ZIPs, one per track. Remove a selected ZIP to replace it."
+            ? "Use one combined ZIP or up to two single-track ZIPs. Remove a selected ZIP to replace it."
             : "Add one ZIP. Remove the selected ZIP to replace it.";
           return;
         }
@@ -228,7 +230,7 @@
       });
       runLabelInput.addEventListener("change", () => {
         const label = runLabelInput.value.trim();
-        if (!uploads.some(upload => upload.report && (upload.report.run_label || "") !== label)) return;
+        if (!uploads.some(upload => upload.scores?.some(({report}) => (report.run_label || "") !== label))) return;
         uploads = uploads.map(({file}) => ({file}));
         updateResults();
         renderUploads();
@@ -245,7 +247,7 @@
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (busy || !uploads.length) return;
-        if (uploads.every(upload => upload.report)) {
+        if (uploads.every(upload => upload.scores)) {
           uploads = uploads.map(({file}) => ({file}));
           updateResults();
         }
@@ -261,28 +263,34 @@
         renderUploads();
         try {
           for (const [index, upload] of uploads.entries()) {
-            if (upload.report) continue;
+            if (upload.scores) continue;
             upload.error = "";
             const description = uploads.length === 2 ? `ZIP ${index + 1} of 2` : "your ZIP";
             try {
               const response = await scoreZip(params, headers, upload.file, description);
-              const report = response.response || {};
-              if (response.status < 200 || response.status >= 300 || !tracks.has(report.track)) {
-                throw new Error(typeof report.detail === "string" ? report.detail : "Scoring failed. Try again.");
+              const payload = response.response || {};
+              const isPair = payload.report_schema === "ubid-er-3d.paired-score-report.v1";
+              const reports = isPair ? payload.reports : [payload];
+              if (response.status < 200 || response.status >= 300 || !Array.isArray(reports) ||
+                  reports.length !== (isPair ? 2 : 1) || reports.some(report => !tracks.has(report?.track)) ||
+                  new Set(reports.map(report => report.track)).size !== reports.length) {
+                throw new Error(typeof payload.detail === "string" ? payload.detail : "Scoring failed. Try again.");
               }
-              if (uploads.some(other => other.report?.track === report.track)) {
-                const other = report.track === "3d" ? "2D" : "3D";
-                throw new Error(`This is also a ${trackName(report.track)} ZIP. Remove one of them to add a ${other} ZIP.`);
+              const completed = uploads.flatMap(other => other.scores || []);
+              const duplicate = reports.find(report => completed.some(item => item.report.track === report.track));
+              if (duplicate) {
+                throw new Error(`Both selected ZIPs contain ${trackName(duplicate.track)} predictions. Use the combined ZIP by itself or add one ZIP per track.`);
               }
-              upload.report = report;
-              upload.receipt = response.getResponseHeader("X-Benchmark-Publication-Receipt");
+              const receiptHeader = response.getResponseHeader("X-Benchmark-Publication-Receipt");
+              const receipts = receiptHeader?.split(",").map(receipt => receipt.trim()) || [];
+              upload.scores = reports.map((report, index) => ({report, receipt: receipts[index] || null}));
             } catch (error) {
               upload.error = error.message || "Scoring failed. Try again.";
             }
             renderUploads();
           }
           updateResults();
-          status.textContent = uploads.every(upload => upload.report)
+          status.textContent = uploads.every(upload => upload.scores)
             ? "Scoring complete." : "Check the message beneath each ZIP. Replace or retry any ZIP that could not be scored.";
         } finally {
           busy = false;

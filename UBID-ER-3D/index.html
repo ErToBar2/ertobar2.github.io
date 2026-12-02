@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
 <meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
 <title>Labell3D × UBID-ER-3D · WACV 2027</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-sparse-tiles">
-<script src="assets/site-config.js" defer></script><script src="assets/main.js" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/leaderboard.js?v=br05-upload-ux" defer></script><script src="assets/benchmark.js?v=br05-upload-ux" defer></script>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-combined">
+<script src="assets/site-config.js" defer></script><script src="assets/main.js" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/leaderboard.js?v=br05-upload-ux" defer></script><script src="assets/benchmark.js?v=br05-combined" defer></script>
 <link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
 <body>
@@ -49,6 +49,7 @@
 <button type="button" role="tab" id="hero-tab-ubid" aria-controls="hero-ubid" aria-selected="false" tabindex="-1">UBID-ER-<span class="project-3d">3D</span></button>
 </div></div>
 <div class="hero-view" id="hero-labell3d" role="tabpanel" aria-labelledby="hero-tab-labell3d">
+<p class="project-name-note"><strong>Labell<span class="project-3d">3D</span></strong> stands for <em>Learning-aware benchmark extension via label lifting into 3D</em>. A <q>totally natural acronym</q>. <a href="#benchmark">Package your 2D and 3D benchmark predictions in one ZIP</a>.</p>
 <section id="projection-demo" class="bridge-demo" aria-labelledby="projection-preview-title">
 <header class="bridge-header"><h2 id="projection-preview-title">Labell<span class="project-3d">3D</span>-Demo</h2></header>
 <fieldset disabled class="bridge-controls"><legend class="sr-only">Labell<span class="project-3d">3D</span> controls</legend>
@@ -169,8 +170,20 @@
     </div>
   </section>
 </section>
+<section class="collaboration-cta" aria-labelledby="collaborate-labell3d">
+  <h2 id="collaborate-labell3d">Help build the next dataset release</h2>
+  <p>This release focuses on exposed rebar. We welcome inspection teams and researchers to help grow it into the largest community-managed dataset of real UAS bridge inspections for training and evaluation under field conditions. Our goal is a revised, co-authored full paper for WACV 2028.</p>
+  <ul>
+    <li><strong>Contribute more bridges.</strong> Share full inspections across bridge types, materials, and capture conditions. Camera calibration, 3D reconstructions, and repeat visits are especially welcome.</li>
+    <li><strong>Extend and review the annotations.</strong> Add damage classes such as cracking, spalling, and corrosion. Help develop shared guidelines and review labels over multiple rounds.</li>
+    <li><strong>Build and evaluate multi-class models.</strong> Segment damage in images and on 3D surfaces, and test performance on bridges the models have never seen.</li>
+    <li><strong>Maintain the dataset.</strong> Help document inspection conditions, manage versioned releases, and agree on how to credit contributors.</li>
+  </ul>
+  <a class="board-button" href="mailto:erkkitobias.bartczak@kuleuven.be?subject=UAS%20bridge%20inspection%20collaboration">Discuss a contribution</a>
+</section>
 </div>
 <div class="hero-view" id="hero-ubid" role="tabpanel" aria-labelledby="hero-tab-ubid">
+  <p class="project-name-note"><strong>UBID-ER-<span class="project-3d">3D</span></strong> stands for <em>UAS-assisted Bridge Inspection Dataset for Exposed Rebar with 3D geometry</em>. <a href="#benchmark">Submit 2D and 3D results together</a> for the BR-05 test bridge.</p>
   <figure class="ubid-hero">
     <img src="assets/paper-visual-abstract.webp" width="1952" height="858" alt="The paper’s visual abstract showing bridge inspection imagery, 3D label reprojection, and 2D and 3D evaluation of exposed rebar." loading="lazy">
     <figcaption><a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> contains 22,059 registered images of five reinforced-concrete bridges, with calibrated cameras, textured meshes, and exposed-rebar labels. The benchmark uses all 2,329 images from the BR-05 test bridge, including views without target damage, and scores predictions in the original images and on the reconstructed surface.</figcaption>
@@ -202,7 +215,7 @@
 <details class="benchmark-section hero-benchmark" id="benchmark">
 <summary>Submit performance</summary>
 <div class="section-heading">
-<p>Upload your model’s exposed-rebar predictions. The scorer identifies the track from each ZIP and lets you review the scores before publishing.</p>
+<p>Upload one combined ZIP or two separate ZIPs. Review the 2D and 3D scores, then publish them on one leaderboard row. You can also upload a single track.</p>
 </div>
 <details class="benchmark-preparation">
   <summary>How to prepare a prediction ZIP</summary>
@@ -210,25 +223,25 @@
     <section aria-labelledby="prepare-2d-title">
       <h3 id="prepare-2d-title">2D · Full-image masks</h3>
       <ol class="benchmark-preparation-steps">
-        <li><strong>Prepare full-image masks.</strong> Save each detected frame as <code>&lt;frame_id&gt;.png</code> in a <code>masks</code> folder. Use single-channel PNGs at the original image dimensions, with 0 for background and 1 for exposed rebar. One-bit PNGs also work. If your model predicts tiles, stitch them into full-image masks first. The benchmark reference supplies the ignore regions.</li>
-        <li><strong>Save the downloads beside <code>masks</code>.</strong> Download the <a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> and the <a download href="assets/benchmark/pack-br05-2d.py?v=sparse-2d">PNG-to-ZIP converter</a> into the parent folder. The scorer evaluates all 2,329 listed frames and treats missing masks as no detections. All-zero PNGs are optional for 2D.
+        <li><strong>Prepare full-image masks.</strong> In a <code>masks</code> folder, save <code>&lt;frame_id&gt;.png</code> for each frame with predictions. Use single-channel PNGs at the original image dimensions, with 0 for background and 1 for exposed rebar. One-bit PNGs also work. Stitch tile predictions into full-image masks first. The benchmark reference supplies the ignore regions.</li>
+        <li><strong>Save the downloads beside <code>masks</code>.</strong> Download the <a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> and the <a download href="assets/benchmark/pack-br05-2d.py?v=br05-combined">PNG-to-ZIP converter</a> into the parent folder. The scorer evaluates all 2,329 listed frames and treats missing masks as no detections. All-zero PNGs are optional for 2D.
           <pre><code>predictions/
   masks/             ← your PNGs
   br05-frames.json
   pack-br05-2d.py</code></pre>
         </li>
         <li><strong>Make the ZIP.</strong> Open a terminal in <code>predictions</code> and run the commands below. The converter saves <code>br05-2d.zip</code> beside <code>masks</code>.
-          <pre><code>python -m pip install numpy pillow pycocotools
+          <pre><code>python -m pip install numpy pillow
 python pack-br05-2d.py br05-frames.json masks br05-2d.zip</code></pre>
         </li>
-        <li><strong>Upload.</strong> Drop <code>br05-2d.zip</code> below. Add your 3D ZIP in the same submission to publish both scores on one row.</li>
+        <li><strong>Upload.</strong> Drop <code>br05-2d.zip</code> below. To package an existing 3D ZIP with your masks, add <code>--3d-zip br05-3d.zip</code> and choose a new output name such as <code>br05-combined.zip</code>.</li>
       </ol>
       <p>The ZIP contains <code>manifest.json</code> and <code>predictions.jsonl</code>. Each prediction is a raster mask encoded as compressed COCO run lengths. Labell3D can export polygon labels separately. Use the PNG masks for this converter.</p>
     </section>
     <section aria-labelledby="prepare-3d-title">
-      <h3 id="prepare-3d-title">3D · Surface predictions</h3>
+      <h3 id="prepare-3d-title">3D and combined ZIPs</h3>
       <ol class="benchmark-preparation-steps">
-        <li><strong>Download and arrange.</strong> Download all ZIP parts under <strong>Bridges / BR-05</strong> in the <a href="https://doi.org/10.48804/V7O2ED">KU Leuven data repository</a>. Extract the bridge as <code>Project/BR-05</code> and extract the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=png-review">Labell<span class="project-3d">3D</span> 0.9.5 benchmark build</a> into <code>Project</code>.
+        <li><strong>Download and arrange.</strong> Download all ZIP parts under <strong>Bridges / BR-05</strong> in the <a href="https://doi.org/10.48804/V7O2ED">KU Leuven data repository</a>. Extract the bridge as <code>Project/BR-05</code> and extract the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-combined">Labell<span class="project-3d">3D</span> 0.9.5 benchmark build</a> into <code>Project</code>.
           <pre><code>Project/
   BR-05/
     1_images/
@@ -241,11 +254,11 @@ python pack-br05-2d.py br05-frames.json masks br05-2d.zip</code></pre>
     polygons_json/  (optional)</code></pre>
         </li>
         <li><strong>Add masks.</strong> Put one full-resolution binary prediction PNG per frame in <code>Prediction/masks</code>. The CLI applies the paper's mask cleanup. To include the paper's high-confidence single-view rule, add the matching Labell3D region score JSON files in <code>Prediction/polygons_json</code>. With PNGs alone, the refinement uses support from multiple views.</li>
-        <li><strong>Project and export.</strong> With Python 3.12 and a driver that supports OpenGL 4.3, run this from <code>Project</code> in PowerShell. It creates <code>Prediction/BR-05-project/project.labell3d.json</code>, refines the projected labels, and prints the path to <code>BR-05-benchmark-submission.zip</code>.
+        <li><strong>Project and export.</strong> With Python 3.12 and a driver that supports OpenGL 4.3, run this from <code>Project</code> in PowerShell. It saves a reviewable project and packages the original 2D masks together with the refined 3D projections.
           <pre><code>&amp; ".\Standalone\Labell3D-0.9.5\Start Labell3d.bat" `
   benchmark-project --workspace "$PWD"</code></pre>
         </li>
-        <li><strong>Upload.</strong> Drop the exported ZIP below. Add your 2D prediction ZIP in the same submission to publish both scores on one row.</li>
+        <li><strong>Upload.</strong> Drop the printed <code>BR-05-combined-submission.zip</code> below. The command also saves both single-track ZIPs, so you can select those together if the combined ZIP exceeds the upload limit. Add <code>--surface-only</code> to export just 3D.</li>
       </ol>
       <p>For a custom projection pipeline, use the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 3D grid and manifest</a> and follow the <a href="assets/benchmark/submission-format.md">mesh-cell and ZIP specification</a>.</p>
     </section>
@@ -258,7 +271,7 @@ python pack-br05-2d.py br05-frames.json masks br05-2d.zip</code></pre>
     <span class="benchmark-upload-icon" aria-hidden="true">↑</span>
     <strong id="benchmark-upload-title">Drop BR-05 prediction ZIPs here</strong>
     <span id="benchmark-upload-browse">or <u>browse files</u></span>
-    <span id="benchmark-upload-hint">Add a 2D ZIP and a 3D ZIP to publish both on one leaderboard row. You can also submit either ZIP on its own.</span>
+    <span id="benchmark-upload-hint">Use one combined ZIP, two separate ZIPs together, or either track on its own.</span>
     <small id="benchmark-upload-limit"></small>
   </button>
   <input id="benchmark-file" type="file" accept=".zip,application/zip" multiple hidden>
@@ -372,6 +385,17 @@ python pack-br05-2d.py br05-frames.json masks br05-2d.zip</code></pre>
 <thead><tr><th scope="col">Model</th><th scope="col">Track</th><th scope="col">Account and contact</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody id="leaderboard-admin-body"></tbody>
 </table></div>
 </details>
+  </section>
+  <section class="collaboration-cta" aria-labelledby="collaborate-ubid">
+    <h2 id="collaborate-ubid">Help build the next dataset release</h2>
+    <p>This release focuses on exposed rebar. We welcome inspection teams and researchers to help grow it into the largest community-managed dataset of real UAS bridge inspections for training and evaluation under field conditions. Our goal is a revised, co-authored full paper for WACV 2028.</p>
+    <ul>
+      <li><strong>Contribute more bridges.</strong> Share full inspections across bridge types, materials, and capture conditions. Camera calibration, 3D reconstructions, and repeat visits are especially welcome.</li>
+      <li><strong>Extend and review the annotations.</strong> Add damage classes such as cracking, spalling, and corrosion. Help develop shared guidelines and review labels over multiple rounds.</li>
+      <li><strong>Build and evaluate multi-class models.</strong> Segment damage in images and on 3D surfaces, and test performance on bridges the models have never seen.</li>
+      <li><strong>Maintain the dataset.</strong> Help document inspection conditions, manage versioned releases, and agree on how to credit contributors.</li>
+    </ul>
+    <a class="board-button" href="mailto:erkkitobias.bartczak@kuleuven.be?subject=UAS%20bridge%20inspection%20collaboration">Discuss a contribution</a>
   </section>
 </div>
 </section>

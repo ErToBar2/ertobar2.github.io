@@ -1,5 +1,11 @@
 # UBID-ER-3D benchmark submission formats
 
+## Combined BR-05 submission
+
+Submit one ZIP with `br05-2d.zip` and `br05-3d.zip` at its root. Each inner ZIP follows the corresponding single-track format below. Use predictions from the same model run for both tracks. Labell3D’s `benchmark-project` exports all three ZIPs. Use `benchmark-bundle` to combine two already exported ZIPs, or add `--3d-zip` to the PNG-to-ZIP converter along with the path to your existing 3D ZIP.
+
+Upload the combined ZIP through the usual form. Review both scores and publish them on one leaderboard row. If the combined ZIP exceeds the upload limit, drop both single-track ZIPs in the same submission.
+
 ## BR-05 3D projections
 
 Submit one ZIP with exactly two files at its root.
