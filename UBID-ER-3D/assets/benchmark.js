@@ -10,11 +10,11 @@
   const form = document.getElementById("benchmark-form");
   const fileInput = document.getElementById("benchmark-file");
   const dropzone = document.getElementById("benchmark-dropzone");
-  const chooseFiles = document.getElementById("benchmark-choose-files");
   const fileList = document.getElementById("benchmark-upload-files");
   const runLabelInput = document.getElementById("benchmark-run-label");
   const codeInput = document.getElementById("benchmark-code");
   const status = document.getElementById("benchmark-status");
+  const progress = document.getElementById("benchmark-progress");
   const result = document.getElementById("benchmark-result");
   const scoreCards = document.getElementById("benchmark-score-cards");
   const scoreTemplate = document.getElementById("benchmark-score-template");
@@ -75,6 +75,29 @@
     result.hidden = reports.length === 0;
   }
 
+  function scoreZip(params, headers, file, description) {
+    status.textContent = `Uploading ${description}…`;
+    progress.value = 0;
+    return new Promise((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.upload.addEventListener("progress", event => {
+        if (event.lengthComputable) progress.value = event.loaded / event.total;
+      });
+      request.upload.addEventListener("load", () => {
+        status.textContent = `Scoring ${description}…`;
+        progress.removeAttribute("value");
+      });
+      request.addEventListener("load", () => resolve(request));
+      const interrupted = () => reject(new Error("The connection was interrupted. Try scoring this ZIP again."));
+      request.addEventListener("error", interrupted);
+      request.addEventListener("abort", interrupted);
+      request.open("POST", `${endpoint}/api/v1/score?${params}`);
+      request.responseType = "json";
+      for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
+      request.send(file);
+    });
+  }
+
   download.addEventListener("click", () => {
     if (!latestReports.length) return;
     const paired = latestReports.length === 2;
@@ -125,7 +148,7 @@
 
       function renderUploads() {
         fileList.hidden = uploads.length === 0;
-        chooseFiles.disabled = busy || uploads.length === tracks.size;
+        dropzone.disabled = busy || uploads.length === tracks.size;
         button.disabled = busy || uploads.length === 0;
         button.textContent = uploads.length && uploads.every(upload => upload.report) ? "Score again" : "Score submission";
         fileList.replaceChildren(...uploads.map(upload => {
@@ -144,7 +167,7 @@
             updateResults();
             renderUploads();
             status.textContent = "";
-            chooseFiles.focus();
+            dropzone.focus();
           });
           item.append(info, remove);
           return item;
@@ -181,10 +204,10 @@
         updateResults();
         renderUploads();
         status.textContent = `${uploads.length === 2 ? "Two ZIPs" : "One ZIP"} ready to score.`;
-        if (chooseFiles.disabled) button.focus({preventScroll: true});
+        if (dropzone.disabled) button.focus({preventScroll: true});
       }
 
-      chooseFiles.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("click", () => fileInput.click());
       fileInput.addEventListener("change", () => {
         addFiles(fileInput.files);
         fileInput.value = "";
@@ -192,8 +215,8 @@
       dropzone.addEventListener("dragover", event => {
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
-        event.dataTransfer.dropEffect = busy ? "none" : "copy";
-        dropzone.classList.toggle("is-dragover", !busy);
+        event.dataTransfer.dropEffect = dropzone.disabled ? "none" : "copy";
+        dropzone.classList.toggle("is-dragover", !dropzone.disabled);
       });
       dropzone.addEventListener("dragleave", event => {
         if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove("is-dragover");
@@ -234,19 +257,17 @@
         busy = true;
         fileInput.disabled = codeInput.disabled = runLabelInput.disabled = true;
         form.setAttribute("aria-busy", "true");
+        progress.hidden = false;
         renderUploads();
         try {
           for (const [index, upload] of uploads.entries()) {
             if (upload.report) continue;
             upload.error = "";
-            status.textContent = uploads.length === 2
-              ? `Uploading and scoring ZIP ${index + 1} of 2…` : "Uploading and scoring your ZIP…";
+            const description = uploads.length === 2 ? `ZIP ${index + 1} of 2` : "your ZIP";
             try {
-              const response = await fetch(`${endpoint}/api/v1/score?${params}`, {
-                method: "POST", headers, body: upload.file
-              });
-              const report = await response.json().catch(() => ({}));
-              if (!response.ok || !tracks.has(report.track)) {
+              const response = await scoreZip(params, headers, upload.file, description);
+              const report = response.response || {};
+              if (response.status < 200 || response.status >= 300 || !tracks.has(report.track)) {
                 throw new Error(typeof report.detail === "string" ? report.detail : "Scoring failed. Try again.");
               }
               if (uploads.some(other => other.report?.track === report.track)) {
@@ -254,7 +275,7 @@
                 throw new Error(`This is also a ${trackName(report.track)} ZIP. Remove one of them to add a ${other} ZIP.`);
               }
               upload.report = report;
-              upload.receipt = response.headers.get("X-Benchmark-Publication-Receipt");
+              upload.receipt = response.getResponseHeader("X-Benchmark-Publication-Receipt");
             } catch (error) {
               upload.error = error.message || "Scoring failed. Try again.";
             }
@@ -265,6 +286,7 @@
             ? "Scoring complete." : "Check the message beneath each ZIP. Replace or retry any ZIP that could not be scored.";
         } finally {
           busy = false;
+          progress.hidden = true;
           fileInput.disabled = codeInput.disabled = runLabelInput.disabled = false;
           form.removeAttribute("aria-busy");
           renderUploads();

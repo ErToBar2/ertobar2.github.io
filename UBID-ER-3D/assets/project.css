@@ -64,6 +64,7 @@
 #hero-ubid .dataset-section .section-wrap { padding-inline: clamp(1rem, 4vw, 2.75rem); }
 #hero-ubid .dataset-section .section-heading, #hero-ubid .dataset-section .section-heading > p { max-width: none; }
 #dataset .section-heading > p { margin: .55rem 0 0; color: #d7e7f2; font-size: .94rem; line-height: 1.55; }
+#dataset .section-heading a { color: inherit; }
 #dataset .section-heading { margin-bottom: 1rem; }
 #dataset .capture-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 5.63fr); gap: .75rem; }
 #dataset .capture-layout figure, .damage-target-grid figure { overflow: hidden; border: 1px solid #476480; border-radius: 8px; }
@@ -91,19 +92,37 @@
 .benchmark-upload { flex: 1 0 100%; min-width: 0; }
 .benchmark-dropzone {
   display: grid;
+  width: 100%;
   justify-items: center;
-  gap: .55rem;
+  gap: .35rem;
   padding: clamp(1.05rem, 3.4vw, 2rem) .9rem;
-  border: 2px dashed #88aac7;
-  border-radius: 8px;
+  border: 2px dashed #739bbc;
+  border-radius: 12px;
   background: var(--ku-wash);
+  color: var(--ink);
   text-align: center;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.benchmark-upload-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: .15rem;
+  border: 1px solid var(--ku-line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ku-blue);
+  font-size: 1.5rem;
+  line-height: 1;
 }
 .benchmark-dropzone strong, .benchmark-score-card h4 { color: var(--ku-blue); font-size: 1.08rem; letter-spacing: 0; }
-.benchmark-dropzone p { max-width: 37rem; font-size: .9rem; }
+.benchmark-dropzone #benchmark-upload-browse { color: var(--ku-blue); font-size: .9rem; }
+.benchmark-dropzone #benchmark-upload-hint { max-width: 37rem; font-size: .9rem; }
 .benchmark-dropzone small { color: var(--muted); }
-.benchmark-dropzone:is(:focus-within, .is-dragover) { background: #e6f3fb; border-color: var(--ku-blue); }
-.benchmark-dropzone .board-button:hover { background: #e6f3fb; }
+.benchmark-dropzone:enabled:is(:hover, :focus-visible, .is-dragover) { background: #e6f3fb; border-color: var(--ku-blue); }
+.benchmark-dropzone.is-dragover { border-style: solid; }
+.benchmark-progress { display: block; width: 100%; height: .7rem; margin-block: .4rem .8rem; accent-color: var(--ku-blue); }
 .benchmark-upload-files { display: grid; gap: .45rem; margin: .55rem 0 0; padding: 0; list-style: none; }
 .benchmark-upload-files li {
   display: flex;

@@ -302,6 +302,11 @@
       if (entry.paper) row.className = "board-paper-row";
       const author = cell(metadata.display_name, true);
       if (metadata.affiliation) author.append(node("small", metadata.affiliation));
+      if (metadata.contact_email) {
+        const email = node("a", "Email");
+        email.href = `mailto:${encodeURIComponent(metadata.contact_email).replace("%40", "@")}`;
+        author.append(email);
+      }
       const contact = safeLink("Profile", metadata.contact_url);
       if (contact) author.append(contact);
       const model = modelCell(entry);
@@ -465,7 +470,11 @@
   get("leaderboard-edit-cancel").addEventListener("click", () => editDialog.close());
 
   function formMetadata(form) {
-    return Object.fromEntries([...new FormData(form)].filter(([name, value]) => name !== "consent" && value.trim()));
+    const fields = Object.fromEntries([...new FormData(form)].filter(([name, value]) => name !== "consent" && value.trim()));
+    const contact = fields.public_contact?.trim();
+    delete fields.public_contact;
+    if (contact) fields[/^https?:\/\//i.test(contact) ? "contact_url" : "contact_email"] = contact;
+    return fields;
   }
 
   editForm.addEventListener("submit", async event => {
@@ -558,6 +567,7 @@
       if (!record || editForm.querySelector("[type=submit]").disabled) return;
       editingId = entry;
       for (const field of editFields.querySelectorAll("[name]")) field.value = record.metadata[field.name] ?? "";
+      editForm.elements.public_contact.value = record.metadata.contact_email || record.metadata.contact_url || "";
       editStatus.textContent = "";
       editDialog.showModal();
       return;
