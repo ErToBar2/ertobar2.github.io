@@ -3,7 +3,7 @@
  */
 window.PROJECT_PAGE = {
   draft: false,
-  benchmarkApi: "",
+  benchmarkApi: "https://ubid-br05-scorer-318169474132.europe-west1.run.app",
   resources: {
     paper: { url: "ETB_UBID-ER-3D_WACV2027.pdf" },
     code: { url: "https://github.com/ErToBar2/Labell3D_v0.9.5" },
