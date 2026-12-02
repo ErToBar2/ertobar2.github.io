@@ -44,9 +44,15 @@ def pack(frame_list, mask_directory, output):
                         if png.format != "PNG" or png.size != (width, height):
                             raise ValueError(f"{name}.png must be a {width} × {height} PNG.")
                         values = np.asarray(png)
-                    if values.ndim != 2 or np.any((values != 0) & (values != 1) & (values != 255)):
-                        raise ValueError(f"{name}.png must be a single-channel binary mask with values 0 and 1 or 255.")
-                    encoded = coco_mask.encode(np.asfortranarray(values != 0, dtype=np.uint8))
+                    if values.ndim != 2:
+                        raise ValueError(f"{name}.png must be a single-channel prediction mask.")
+                    if values.dtype != np.bool_:
+                        foreground = int(values.max())
+                        if foreground not in (0, 1, 255) or np.any((values != 0) & (values != foreground)):
+                            message = "Use a binary prediction mask with 0 for background and one foreground value. The benchmark reference supplies ignore regions."
+                            raise ValueError(f"{name}.png: {message}")
+                        values = values != 0
+                    encoded = coco_mask.encode(np.asfortranarray(values, dtype=np.uint8))
                     rle = {"size": encoded["size"], "counts": encoded["counts"].decode("ascii")}
                     row = {"frame_id": name, "segmentation": rle}
                     predictions.write((json.dumps(row, separators=(",", ":")) + "\n").encode("utf-8"))

@@ -191,7 +191,7 @@
   <div class="benchmark-preparation-grid">
     <section aria-labelledby="prepare-2d-title">
       <h3 id="prepare-2d-title">2D · Full-image masks</h3>
-      <p>Save a single-channel PNG named <code>&lt;frame_id&gt;.png</code> for each of the 2,329 images in the frame list. Use the original dimensions, 0 for background and 1 or 255 for exposed rebar. Stitch tile predictions first and save an all-zero mask for frames with no detections.</p>
+      <p>Save a single-channel PNG named <code>&lt;frame_id&gt;.png</code> for each of the 2,329 images in the frame list. Keep the original dimensions. Use 0 for background and 1 for exposed rebar. One-bit black-and-white PNGs also work. Stitch tile predictions first and save an all-zero mask for frames with no detections. The scorer applies the ignore regions from the benchmark reference.</p>
       <p><a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> · <a download href="assets/benchmark/pack-br05-2d.py">PNG-to-ZIP converter</a></p>
       <pre><code>python -m pip install numpy pillow pycocotools
 python pack-br05-2d.py br05-frames.json path/to/masks submission.zip</code></pre>
