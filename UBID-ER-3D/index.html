@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
 <meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
 <title>Labell3D × UBID-ER-3D · WACV 2027</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css">
-<script src="assets/site-config.js" defer></script><script src="assets/main.js" defer></script><script src="assets/leaderboard-charts.js" defer></script><script src="assets/leaderboard.js" defer></script><script src="assets/benchmark.js" defer></script>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-upload">
+<script src="assets/site-config.js" defer></script><script src="assets/main.js" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/leaderboard.js?v=br05-upload" defer></script><script src="assets/benchmark.js?v=br05-upload" defer></script>
 <link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
 <body>
@@ -158,7 +158,7 @@
     <figcaption><a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> contains 22,059 registered images of five reinforced-concrete bridges, with calibrated cameras, textured meshes, and exposed-rebar labels. The benchmark uses all 2,329 images from the BR-05 test bridge, including views without target damage, and scores predictions in the original images and on the reconstructed surface.</figcaption>
   </figure>
   <section class="board-section hero-board" id="leaderboard" aria-labelledby="leaderboard-title">
-    <div class="section-heading"><h2 id="leaderboard-title">Benchmark leaderboard</h2></div>
+    <div class="section-heading"><h2 id="leaderboard-title">Benchmark leaderboard</h2><p>Results on the <a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> BR-05 test bridge.</p></div>
     <div id="results" class="board-comparison">
       <h3 id="leaderboard-chart-title" aria-live="polite">Segmentation performance</h3>
       <div class="board-carousel" role="group" aria-label="Leaderboard charts" aria-describedby="leaderboard-chart-title">
@@ -184,48 +184,94 @@
 <details class="benchmark-section hero-benchmark" id="benchmark">
 <summary>Submit performance</summary>
 <div class="section-heading">
-<p>Upload a ZIP of exposed-rebar predictions from your model. Choose 2D for image masks or 3D for surface predictions. Review your scores before choosing whether to publish them.</p>
+<p>Upload your model’s exposed-rebar predictions. The scorer identifies the track from each ZIP and lets you review the scores before publishing.</p>
 </div>
 <details class="benchmark-preparation">
   <summary>How to prepare a prediction ZIP</summary>
   <div class="benchmark-preparation-grid">
     <section aria-labelledby="prepare-2d-title">
       <h3 id="prepare-2d-title">2D · Full-image masks</h3>
-      <p>Save a single-channel PNG named <code>&lt;frame_id&gt;.png</code> for each of the 2,329 images in the frame list. Keep the original dimensions. Use 0 for background and 1 for exposed rebar. One-bit black-and-white PNGs also work. Stitch tile predictions first and save an all-zero mask for frames with no detections. The scorer applies the ignore regions from the benchmark reference.</p>
-      <p><a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> · <a download href="assets/benchmark/pack-br05-2d.py">PNG-to-ZIP converter</a></p>
-      <pre><code>python -m pip install numpy pillow pycocotools
-python pack-br05-2d.py br05-frames.json path/to/masks submission.zip</code></pre>
-      <p>The converter writes the required <code>manifest.json</code> and <code>predictions.jsonl</code>. You can also create the ZIP directly with compressed COCO RLE from your own pipeline.</p>
+      <ol class="benchmark-preparation-steps">
+        <li><strong>Prepare full-image masks.</strong> Save one <code>&lt;frame_id&gt;.png</code> per image in a <code>masks</code> folder. Use single-channel PNGs at the original image dimensions, with 0 for background and 1 for exposed rebar. One-bit PNGs also work. Stitch tile predictions first and save an all-zero mask for each image without detections. The scorer applies the ignore regions from the benchmark reference.</li>
+        <li><strong>Save the downloads beside <code>masks</code>.</strong> Download the <a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> and the <a download href="assets/benchmark/pack-br05-2d.py">PNG-to-ZIP converter</a> into the parent folder. Check that you have one mask for each of the 2,329 listed frames.
+          <pre><code>predictions/
+  masks/             ← your PNGs
+  br05-frames.json
+  pack-br05-2d.py</code></pre>
+        </li>
+        <li><strong>Make the ZIP.</strong> Open a terminal in <code>predictions</code> and run the commands below. The converter saves <code>br05-2d.zip</code> beside <code>masks</code>.
+          <pre><code>python -m pip install numpy pillow pycocotools
+python pack-br05-2d.py br05-frames.json masks br05-2d.zip</code></pre>
+        </li>
+        <li><strong>Upload.</strong> Drop <code>br05-2d.zip</code> below. Add your 3D ZIP in the same submission to publish both scores on one row.</li>
+      </ol>
+      <p>The ZIP contains <code>manifest.json</code> and <code>predictions.jsonl</code>. Each prediction is a raster mask encoded as compressed COCO run lengths. Labell3D can export polygon labels separately. Use the PNG masks for this converter.</p>
     </section>
     <section aria-labelledby="prepare-3d-title">
       <h3 id="prepare-3d-title">3D · Surface predictions</h3>
-      <p>Project your predictions onto the original BR-05 mesh. In Labell3D, select the completed 3D prediction run and use <strong>Export benchmark submission</strong>. The resulting ZIP is ready to upload.</p>
-      <p>For a custom pipeline, use the mesh and face grid specified by the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 3D grid and manifest</a>. Package the exact manifest and <code>surface_cells.npz</code>, preserving one group per predicted damage instance.</p>
-      <p><a href="assets/benchmark/submission-format.md">ZIP format and mesh-cell specification</a></p>
+      <ol class="benchmark-preparation-steps">
+        <li><strong>Download.</strong> In the <a href="https://doi.org/10.48804/V7O2ED">KU Leuven data repository</a>, download all ZIP parts under <strong>Bridges / BR-05</strong>. Extract them and the <a download href="assets/benchmark/Labell3D-0.9.6.zip">Labell3D ZIP</a> into the same parent folder. The app extracts into <code>Standalone/Labell3D-0.9.6</code>.</li>
+        <li><strong>Project.</strong> On Windows with Python 3.12, open <code>Start Labell3d.bat</code> in that app folder. Use the original BR-05 mesh, calibrated cameras, and images with the completed Labell3D prediction folder containing your masks and run metadata. Save <code>br05-run.json</code> in the app folder and run this command there in PowerShell.
+          <pre><code>.\.venv\Scripts\python.exe -m labell3d process `
+  --project .\br05-run --config .\br05-run.json</code></pre>
+          <details class="benchmark-projection-config">
+            <summary>Example projection config</summary>
+            <p>Replace the example paths with your extracted files and prediction folder.</p>
+            <pre><code>{
+  "assets": {
+    "mesh_obj": "C:/path/to/BR-05/bridge.obj",
+    "camera_csv": "C:/path/to/BR-05/cameras.csv",
+    "image_root": "C:/path/to/BR-05/images"
+  },
+  "options": {
+    "source": "prediction",
+    "predictionResults": "C:/path/to/completed-predictions"
+  }
+}</code></pre>
+          </details>
+        </li>
+        <li><strong>Export.</strong> Run <code>br05-run/Open Labell3d.bat</code>. In the processing dialog, select the completed prediction run and click <strong>Export benchmark submission</strong>.</li>
+        <li><strong>Upload.</strong> Drop the exported ZIP below. Add your 2D prediction ZIP in the same submission to publish both scores on one row.</li>
+      </ol>
+      <p>For a custom projection pipeline, use the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 3D grid and manifest</a> and follow the <a href="assets/benchmark/submission-format.md">mesh-cell and ZIP specification</a>.</p>
     </section>
   </div>
 </details>
-<p id="benchmark-preview-sample" hidden><a href="/__preview/sample/2d-test.zip">Download paper test ZIP</a> <span class="board-note">Archived predictions for the selected BR-05 test.</span></p>
+<p id="benchmark-preview-sample" hidden>Try the paper predictions <a data-sample-track="2d-test" hidden>Download 2D ZIP</a> <a data-sample-track="3d" hidden>Download 3D ZIP</a></p>
 <form id="benchmark-form" class="benchmark-form" hidden>
-<div class="benchmark-field"><label for="benchmark-track">Track</label><select id="benchmark-track"></select></div>
-<label for="benchmark-file">Submission ZIP <input id="benchmark-file" type="file" accept=".zip,application/zip" required></label>
+<div class="benchmark-upload">
+  <div class="benchmark-dropzone" id="benchmark-dropzone">
+    <strong>Drop BR-05 prediction ZIPs here</strong>
+    <p id="benchmark-upload-hint">Add one 2D ZIP and one 3D ZIP to publish both on a single leaderboard row. You can also submit either ZIP on its own.</p>
+    <button class="board-button" id="benchmark-choose-files" type="button" aria-describedby="benchmark-upload-hint benchmark-upload-limit">Choose ZIP files</button>
+    <input id="benchmark-file" type="file" accept=".zip,application/zip" multiple hidden>
+    <small id="benchmark-upload-limit"></small>
+  </div>
+  <ul id="benchmark-upload-files" class="benchmark-upload-files" aria-label="Selected prediction ZIPs" hidden></ul>
+</div>
 <label for="benchmark-run-label"><span>Run label <small>(optional)</small></span><input id="benchmark-run-label" type="text" maxlength="80" autocomplete="off"></label>
 <label id="benchmark-code-field" for="benchmark-code" hidden>Access code <input id="benchmark-code" type="password" autocomplete="off"></label>
-<button class="dialog-done" type="submit">Score submission</button>
+<button class="dialog-done" type="submit" disabled>Score submission</button>
 </form>
 <p id="benchmark-status" role="status">The online scorer is currently unavailable.</p>
 <button type="button" class="board-button" id="benchmark-retry" hidden>Reconnect to scorer</button>
 <div id="benchmark-result" hidden>
 <h3>Submission results</h3>
-<p id="benchmark-coverage" class="board-note" hidden></p>
-<dl id="benchmark-surface" class="benchmark-surface"></dl>
-<div id="benchmark-instance-results" class="table-scroll" hidden><table>
-<caption id="benchmark-instance-caption">One-to-one reference instance matches</caption>
+<div id="benchmark-score-cards" class="benchmark-score-cards"></div>
+<template id="benchmark-score-template"><section class="benchmark-score-card">
+<h4></h4>
+<p class="benchmark-coverage" hidden></p>
+<dl class="benchmark-surface"></dl>
+<div class="table-scroll"><table>
+<caption></caption>
 <thead><tr><th scope="col">IoU cutoff</th><th scope="col">Found</th><th scope="col">Instance recall</th></tr></thead>
-<tbody id="benchmark-instances"></tbody>
+<tbody></tbody>
 </table></div>
-<button id="benchmark-download" class="dialog-done" type="button">Download score report (JSON)</button>
-<button id="benchmark-publish-offer" class="board-button" type="button" aria-controls="benchmark-publication" aria-expanded="false" hidden>Publish this result</button>
+</section></template>
+<div class="benchmark-score-actions">
+  <button id="benchmark-download" class="dialog-done" type="button">Download score report (JSON)</button>
+  <button id="benchmark-publish-offer" class="board-button" type="button" aria-controls="benchmark-publication" aria-expanded="false" hidden>Publish to the leaderboard</button>
+</div>
 </div>
 <section class="board-panel" id="benchmark-publication" aria-labelledby="benchmark-publication-title" hidden>
 <h3 id="benchmark-publication-title" tabindex="-1">Publish to the leaderboard</h3>
@@ -245,19 +291,26 @@ python pack-br05-2d.py br05-frames.json path/to/masks submission.zip</code></pre
 <label>Public contact or profile URL<input name="contact_url" type="url" maxlength="2083"></label>
 <label class="board-wide">Architecture and training details<textarea name="architecture" rows="3" maxlength="800"></textarea></label>
 </div>
-<label class="board-consent"><input name="consent" type="checkbox" required> I want to publish this score and the public details above.</label>
-<div><button class="dialog-done" type="submit">Publish results</button> <button id="benchmark-publish-cancel" class="board-button" type="button">Keep score private</button></div>
+<label class="board-consent"><input name="consent" type="checkbox" required> I want to publish the scores and the public details above.</label>
+<div><button class="dialog-done" type="submit">Publish results</button> <button id="benchmark-publish-cancel" class="board-button" type="button">Keep scores private</button></div>
 </form>
 <p id="benchmark-publish-status" role="status"></p>
 </section>
 <p id="benchmark-manage" hidden><a href="#moderation">Manage my submissions</a></p>
 </details>
 
-<section class="dataset-section" id="dataset" aria-labelledby="dataset-title"><div class="section-wrap"><div class="section-heading light"><h2 id="dataset-title">Full UAS-based bridge inspection dataset</h2><p>Registered, full-bridge UAS captures cover five reinforced-concrete canal bridges. They let researchers evaluate automated damage segmentation on real inspection imagery, including background views where false positives can occur.</p></div>
-<div class="capture-layout"><figure class="capture-video" id="capture-video"><video controls playsinline preload="none" poster="assets/bridge-03.jpg" aria-label="Accelerated BR-03 inspection image sequence, without narration"><source src="assets/br03-capture.mp4" type="video/mp4">Your browser does not support this video. <a href="assets/br03-capture.mp4">Download the BR-03 image sequence.</a></video><figcaption><span>BR-03 / Capture sequence</span><span>Accelerated inspection imagery · no narration</span></figcaption></figure><div class="capture-aside"><figure><div class="bridge-reconstruction-crop"><img src="assets/bridge-reconstruction.jpg" width="1500" height="790" alt="Textured bridge reconstruction surrounded by calibrated camera positions" loading="lazy"></div><figcaption>Images are registered to a common 3D scene.</figcaption></figure>
+<section class="dataset-section" id="dataset" aria-labelledby="dataset-title"><div class="section-wrap">
+<div class="section-heading light">
+  <h2 id="dataset-title">Full UAS-based bridge inspection dataset</h2>
+  <p>Complete, registered UAS inspections cover five reinforced-concrete canal bridges. Flight paths follow the whole structure, so defects often appear far from the centre of the frame or at steep viewing angles.</p>
+  <p>Compared with datasets of selected damage images, full inspections make detection harder. Exposed rebar can occupy a tiny fraction of a 20-megapixel frame. Frequent overexposure and deep shadows obscure fine detail, while views without damage show how often a model produces false positives.</p>
+</div>
+<div class="capture-layout">
+  <figure class="capture-video" id="capture-video"><video controls playsinline preload="none" poster="assets/bridge-03.jpg" aria-label="Accelerated BR-03 inspection image sequence, without narration"><source src="assets/br03-capture.mp4" type="video/mp4">Your browser does not support this video. <a href="assets/br03-capture.mp4">Download the BR-03 image sequence.</a></video><figcaption>BR-03 inspection sequence</figcaption></figure>
+  <figure class="dataset-reconstruction"><div class="bridge-reconstruction-crop"><img src="assets/bridge-reconstruction.jpg" width="1500" height="790" alt="Textured bridge reconstruction surrounded by calibrated camera positions" loading="lazy"></div><figcaption>Images are registered to a common 3D scene.</figcaption></figure>
+</div>
 <section class="damage-targets" aria-labelledby="damage-targets-title">
 <h3 id="damage-targets-title">Exposed rebar targets</h3>
-<p>All examples show the same annotated class across different damage shapes and viewpoints.</p>
 <div class="damage-target-grid">
 <figure><img src="assets/damage-targets/short-segment.png" width="455" height="205" alt="A short exposed reinforcing bar outlined on a concrete surface" loading="lazy"><figcaption>Short exposed segment</figcaption></figure>
 <figure><img src="assets/damage-targets/protruding-bar.png" width="443" height="241" alt="A bent reinforcing bar protruding from broken concrete" loading="lazy"><figcaption>Protruding bent bar</figcaption></figure>
@@ -265,7 +318,6 @@ python pack-br05-2d.py br05-frames.json path/to/masks submission.zip</code></pre
 <figure><img src="assets/damage-targets/spalled-patch.png" width="445" height="230" alt="Multiple exposed bars in an area of spalled concrete" loading="lazy"><figcaption>Bars in a spalled patch</figcaption></figure>
 </div>
 </section>
-</div></div>
 <div class="bridge-grid" aria-label="The five bridges and their data splits">
 <figure><img src="assets/bridge-01.jpg" width="1800" height="1349" alt="UAS view of bridge BR-01" loading="lazy"><figcaption><span><b>BR-01</b><strong>7,469</strong> images</span><small>Train + validation</small></figcaption></figure>
 <figure><img src="assets/bridge-02.jpg" width="1800" height="1349" alt="UAS view of bridge BR-02" loading="lazy"><figcaption><span><b>BR-02</b><strong>4,353</strong> images</span><small>Train + validation</small></figcaption></figure>

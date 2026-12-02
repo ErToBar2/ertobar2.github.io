@@ -172,7 +172,7 @@
       const legend = get("leaderboard-chart-legend");
       legend.hidden = instanceMode;
       description.hidden = !instanceMode;
-      description.textContent = instanceMode ? "2D matches 8-connected regions within each image after excluding ignored pixels. 3D matches annotated damage instances on the bridge surface." : "";
+      description.textContent = instanceMode ? "2D compares predicted damage regions with annotations in each image. 3D compares predicted damage instances with annotations on the bridge surface." : "";
       if (instanceMode) {
         panels.forEach(renderInstances);
         return;

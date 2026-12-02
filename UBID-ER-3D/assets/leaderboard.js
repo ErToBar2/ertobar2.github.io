@@ -63,14 +63,14 @@
   editForm.prepend(editFields);
   const adminEntries = new Map();
   let editingId;
-  if (preview) get("benchmark-publish-note").textContent = "The local leaderboard displays the score and the details you enter below.";
+  if (preview) get("benchmark-publish-note").textContent = "The local leaderboard displays the scores and the details you enter below.";
 
   let config;
   const tracks = new Map(paperBaselines);
   const liveTracks = new Set();
   let session;
   let account;
-  let pendingScore;
+  let pendingScores;
   const entries = new Map();
   let publicRequest = 0;
   const tableBody = get("leaderboard-body");
@@ -138,8 +138,8 @@
   }
 
   function updatePublicationForm() {
-    publishForm.hidden = !account || !pendingScore;
-    get("benchmark-publish-signin").hidden = Boolean(account) || !pendingScore;
+    publishForm.hidden = !account || !pendingScores;
+    get("benchmark-publish-signin").hidden = Boolean(account) || !pendingScores;
   }
 
   function togglePublication(open) {
@@ -148,16 +148,17 @@
     if (open) get("benchmark-publication-title").focus({preventScroll: true});
   }
 
-  function showPublishOffer(score) {
-    pendingScore = score?.receipt ? score : undefined;
-    publishOffer.hidden = !pendingScore;
+  function showPublishOffer(scores = []) {
+    pendingScores = scores.length && scores.every(item => item.receipt) ? scores : undefined;
+    publishOffer.hidden = !pendingScores;
     publishForm.reset();
     publishStatus.textContent = "";
     togglePublication(false);
-    if (pendingScore) {
-      const {report} = score;
+    if (pendingScores) {
+      const {report} = pendingScores[0];
       if (report.run_label) publishForm.elements.model_name.value = report.run_label;
-      get("benchmark-publish-summary").textContent = `${report.track === "3d" ? "3D" : "2D"} · Dice ${percentage.format(report.dice)}`;
+      get("benchmark-publish-summary").textContent = pendingScores.map(({report}) =>
+        `${report.track === "3d" ? "3D" : "2D"} Dice ${percentage.format(report.dice)}`).join(" · ");
     }
     updatePublicationForm();
   }
@@ -171,7 +172,7 @@
     const verifier = hexRandom();
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    sessionStorage.setItem(oauthKey, JSON.stringify({state, verifier, intent, score: pendingScore, started: Date.now()}));
+    sessionStorage.setItem(oauthKey, JSON.stringify({state, verifier, intent, scores: pendingScores, started: Date.now()}));
     const url = new URL(preview ? "/__preview/authorize" : "https://github.com/login/oauth/authorize", location.origin);
     url.search = new URLSearchParams({client_id: config.github_client_id, redirect_uri: config.github_callback_url,
       scope: "user:email", state, code_challenge: challenge, code_challenge_method: "S256"});
@@ -192,9 +193,10 @@
     if (!login || returnedState !== login.state || Date.now() - login.started > 15 * 60 * 1000) {
       throw new Error("The GitHub sign-in request expired or did not match. Start sign-in again.");
     }
-    if (login.score && tracks.has(login.score.report.track)) {
-      document.dispatchEvent(new CustomEvent("benchmark:restore-score", {detail: login.score.report}));
-      showPublishOffer(login.score);
+    const scores = login.scores || (login.score ? [login.score] : []);
+    if (scores.length && scores.every(({report}) => tracks.has(report.track))) {
+      document.dispatchEvent(new CustomEvent("benchmark:restore-score", {detail: scores.map(({report}) => report)}));
+      showPublishOffer(scores);
       if (login.intent === "publish") togglePublication(true);
     }
     location.hash = login.intent === "publish" ? "benchmark-publication" : "moderation";
@@ -270,7 +272,8 @@
       for (const entry of trackRows(track)) {
         const {metadata} = entry;
         const name = [metadata.display_name, metadata.affiliation, metadata.model_name, metadata.model_version];
-        const key = entry.paper ? "paper" : JSON.stringify(name.map(value => (value ?? "").trim().toLowerCase()));
+        const key = entry.paper ? "paper" : entry.pair_id ? `pair-${entry.pair_id}` :
+          JSON.stringify(name.map(value => (value ?? "").trim().toLowerCase()));
         if (!byModel.has(key)) byModel.set(key, [[], []]);
         byModel.get(key)[index].push(entry);
       }
@@ -281,7 +284,7 @@
         [...left.map(entry => [entry, undefined]), ...right.map(entry => [undefined, entry])];
       for (const pair of pairs) {
         const entry = pair[0] || pair[1];
-        comparisons.push({id: entry.id, entries: pair, name: entry.metadata.model_name,
+        comparisons.push({id: entry.pair_id ? `pair-${entry.pair_id}` : entry.id, entries: pair, name: entry.metadata.model_name,
           submitter: entry.metadata.display_name, rank: entry.paper ? 0 : Math.min(...pair.filter(Boolean).map(row => row.rank))});
       }
     }
@@ -513,22 +516,25 @@
 
   publishForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!pendingScore || !account) return;
-    const score = pendingScore;
+    if (!pendingScores || !account) return;
+    const scores = pendingScores;
+    const paired = scores.length === 2;
+    const receipts = paired ? {receipts: scores.map(item => item.receipt)} : {receipt: scores[0].receipt};
     const consent = new FormData(publishForm).get("consent");
     const metadata = formMetadata(publishForm);
     const submit = publishForm.querySelector("[type=submit]");
     submit.disabled = true;
-    publishStatus.textContent = "Publishing this result…";
+    publishStatus.textContent = paired ? "Publishing both scores…" : "Publishing your score…";
     try {
-      await api("/leaderboard", {body: {receipt: score.receipt, metadata, consent: consent === "on"}, authenticated: true});
-      if (pendingScore === score) {
-        pendingScore = undefined;
+      await api("/leaderboard", {body: {...receipts, metadata, consent: consent === "on"}, authenticated: true});
+      if (pendingScores === scores) {
+        pendingScores = undefined;
         publishOffer.hidden = true;
         updatePublicationForm();
         const link = node("a", "View leaderboard");
         link.href = "#leaderboard";
-        publishStatus.replaceChildren(document.createTextNode("Result published. "), link);
+        const message = paired ? "Both scores were published on one row. " : "Score published. ";
+        publishStatus.replaceChildren(document.createTextNode(message), link);
       }
       await refreshPublic();
       if (minePanel.open) void refreshMine();
