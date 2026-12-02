@@ -1,0 +1,600 @@
+(() => {
+  const endpoint = window.PROJECT_PAGE?.benchmarkApi?.replace(/\/+$/, "");
+  const preview = window.PROJECT_PAGE?.benchmarkPreview && endpoint === location.origin && location.hostname === "127.0.0.1";
+
+  const get = (id) => document.getElementById(id);
+  const node = (tag, text) => {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const percentage = new Intl.NumberFormat("en", {style: "percent", maximumFractionDigits: 2, minimumFractionDigits: 2});
+  const dates = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
+  const availability = {"open-source": "Open source", "weights-available": "Weights available", "on-request": "On request", private: "Private"};
+  const metricNames = ["dice", "iou", "precision", "recall"];
+  const cutoffs = ["0.01", "0.25", "0.50", "0.90"];
+  // Frozen BR-05 paper predictions, checked by benchmark-backend/verify_pilot.py.
+  const paperBaselines = new Map([
+    ["2d-test", {
+      protocol: "ubid-er-3d.br05.2d-test.paper.v1",
+      reference_sha256: "8e336c1098b337961e3719a262af033c6b05a9f0f0f0b0e7768c6738d01c097f",
+      method: "YOLO26m · B (all projections)",
+      score: {dice: 0.1995788609206258, iou: 0.1108512095246106,
+        precision: 0.15956328086581129, recall: 0.26638285490997204, reference_instances: 328,
+        instance_detection: {"0.01": {found: 244}, "0.25": {found: 165}, "0.50": {found: 113}, "0.90": {found: 0}}}
+    }],
+    ["3d", {
+      protocol: "ubid-er-3d.br05.paper.v1",
+      reference_sha256: "b3e5eb78cd8577af5331ddbf349270cb5cf2660e9382797796b526d38ed059af",
+      method: "YOLO26m · B + Labell3D",
+      score: {dice: 0.035794961196693655, iou: 0.018223637802345607,
+        precision: 0.01835310777468854, recall: 0.7209280029216405, reference_instances: 28,
+        instance_detection: {"0.01": {found: 27}, "0.25": {found: 22}, "0.50": {found: 14}, "0.90": {found: 0}}}
+    }]
+  ]);
+  const sessionKey = `ubid.leaderboard.session.${endpoint}`;
+  const oauthKey = `ubid.leaderboard.oauth.${endpoint}`;
+  const latestUrl = new URL(location.href);
+  const returnedCode = latestUrl.searchParams.get("code");
+  const returnedState = latestUrl.searchParams.get("state");
+  const returnedError = latestUrl.searchParams.get("error");
+  if (returnedState && (returnedCode || returnedError)) {
+    for (const key of ["code", "state", "error", "error_description", "error_uri"]) latestUrl.searchParams.delete(key);
+    history.replaceState(null, "", latestUrl);
+  }
+
+  const boardStatus = get("leaderboard-status");
+  const publication = get("benchmark-publication");
+  const publishOffer = get("benchmark-publish-offer");
+  const publishForm = get("benchmark-publish-form");
+  const publishStatus = get("benchmark-publish-status");
+  const authStatus = get("leaderboard-auth-status");
+  const minePanel = get("leaderboard-mine");
+  const adminPanel = get("leaderboard-admin");
+  const banForm = get("leaderboard-ban-form");
+  const banAccount = get("leaderboard-ban-account");
+  const moderation = get("moderation");
+  const editDialog = get("leaderboard-edit");
+  const editForm = get("leaderboard-edit-form");
+  const editStatus = get("leaderboard-edit-status");
+  const editFields = publishForm.querySelector(".board-fields").cloneNode(true);
+  editFields.querySelector("select").id = "leaderboard-edit-availability";
+  editFields.querySelector("label[for]").htmlFor = "leaderboard-edit-availability";
+  editForm.prepend(editFields);
+  const adminEntries = new Map();
+  let editingId;
+  if (preview) get("benchmark-publish-note").textContent = "The local leaderboard displays the score and the details you enter below.";
+
+  let config;
+  const tracks = new Map(paperBaselines);
+  const liveTracks = new Set();
+  let session;
+  let account;
+  let pendingScore;
+  const entries = new Map();
+  let publicRequest = 0;
+  const tableBody = get("leaderboard-body");
+  let activeRow;
+  let activeCell;
+  const renderCharts = window.createLeaderboardCharts(value => percentage.format(value), cutoffs, (id, scoreKey) => {
+    activeRow?.classList.remove("board-row-highlight");
+    activeCell?.classList.remove("board-cell-highlight");
+    activeRow = id && tableBody.querySelector(`tr[data-comparison-id="${CSS.escape(id)}"]`);
+    activeCell = activeRow?.querySelector(`td[data-score-key="${scoreKey}"]`);
+    activeRow?.classList.add("board-row-highlight");
+    if (!activeCell) return;
+    activeCell.classList.add("board-cell-highlight");
+    const scroller = tableBody.closest(".board-table");
+    const viewport = scroller.getBoundingClientRect();
+    const bounds = activeCell.getBoundingClientRect();
+    if (bounds.left < viewport.left || bounds.right > viewport.right) {
+      scroller.scrollLeft += bounds.left - viewport.left - (viewport.width - bounds.width) / 2;
+    }
+  });
+
+  async function api(path, {body, authenticated = false} = {}) {
+    const headers = {};
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (authenticated && session) headers.Authorization = `Bearer ${session}`;
+    const response = await fetch(`${endpoint}/api/v1${path}`, {
+      method: body === undefined ? "GET" : "POST", headers,
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) return data;
+    if (response.status === 401 && authenticated) setAccount();
+    const fallback = response.status === 422 ? "Check the form fields and try again." : "The leaderboard request failed. Try again.";
+    throw new Error(typeof data.detail === "string" ? data.detail : fallback);
+  }
+
+  function setAccount(token, details) {
+    session = token;
+    account = details;
+    if (token) sessionStorage.setItem(sessionKey, token);
+    else sessionStorage.removeItem(sessionKey);
+    get("leaderboard-signin").hidden = Boolean(account);
+    get("leaderboard-signout").hidden = !account;
+    get("leaderboard-account").hidden = !account;
+    get("leaderboard-account").textContent = account ? `Signed in as ${account.login}` : "";
+    minePanel.hidden = !account;
+    adminPanel.hidden = !account?.is_admin;
+    get("benchmark-manage").hidden = !account;
+    if (!account?.is_admin) {
+      adminEntries.clear();
+      if (editDialog.open) editDialog.close();
+    }
+    if (!account) {
+      minePanel.open = false;
+      adminPanel.open = false;
+      banForm.reset();
+      banForm.hidden = true;
+      get("leaderboard-admin-table").hidden = true;
+      banAccount.replaceChildren();
+      get("leaderboard-admin-body").replaceChildren();
+      get("leaderboard-mine-list").replaceChildren();
+    }
+    updatePublicationForm();
+    openModerationTools();
+  }
+
+  function updatePublicationForm() {
+    publishForm.hidden = !account || !pendingScore;
+    get("benchmark-publish-signin").hidden = Boolean(account) || !pendingScore;
+  }
+
+  function togglePublication(open) {
+    publication.hidden = !open;
+    publishOffer.setAttribute("aria-expanded", String(open));
+    if (open) get("benchmark-publication-title").focus({preventScroll: true});
+  }
+
+  function showPublishOffer(score) {
+    pendingScore = score?.receipt ? score : undefined;
+    publishOffer.hidden = !pendingScore;
+    publishForm.reset();
+    publishStatus.textContent = "";
+    togglePublication(false);
+    if (pendingScore) {
+      const {report} = score;
+      get("benchmark-publish-summary").textContent = `${report.track === "3d" ? "3D" : "2D"} · Dice ${percentage.format(report.dice)}`;
+    }
+    updatePublicationForm();
+  }
+
+  function hexRandom() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function signIn(intent) {
+    const state = hexRandom();
+    const verifier = hexRandom();
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    sessionStorage.setItem(oauthKey, JSON.stringify({state, verifier, intent, score: pendingScore, started: Date.now()}));
+    const url = new URL(preview ? "/__preview/authorize" : "https://github.com/login/oauth/authorize", location.origin);
+    url.search = new URLSearchParams({client_id: config.github_client_id, redirect_uri: config.github_callback_url,
+      scope: "user:email", state, code_challenge: challenge, code_challenge_method: "S256"});
+    location.assign(url);
+  }
+
+  async function resumeSignIn() {
+    if (!returnedState || (!returnedCode && !returnedError)) {
+      const previous = sessionStorage.getItem(sessionKey);
+      if (previous) {
+        session = previous;
+        setAccount(previous, await api("/auth/me", {authenticated: true}));
+      }
+      return;
+    }
+    const login = JSON.parse(sessionStorage.getItem(oauthKey) || "null");
+    sessionStorage.removeItem(oauthKey);
+    if (!login || returnedState !== login.state || Date.now() - login.started > 15 * 60 * 1000) {
+      throw new Error("The GitHub sign-in request expired or did not match. Start sign-in again.");
+    }
+    if (login.score && tracks.has(login.score.report.track)) {
+      document.dispatchEvent(new CustomEvent("benchmark:restore-score", {detail: login.score.report}));
+      showPublishOffer(login.score);
+      if (login.intent === "publish") togglePublication(true);
+    }
+    location.hash = login.intent === "publish" ? "benchmark-publication" : "moderation";
+    if (returnedError) throw new Error("GitHub sign-in was cancelled. You can try again.");
+    const response = await api("/auth/github", {body: {code: returnedCode, verifier: login.verifier}});
+    setAccount(response.session, response.account);
+  }
+
+  function safeLink(label, href) {
+    if (!href) return null;
+    let url;
+    try { url = new URL(href); } catch { return null; }
+    if (!["https:", "http:"].includes(url.protocol)) return null;
+    const link = node("a", label);
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+  }
+
+  function cell(value, text = false) {
+    const td = node("td", value);
+    if (text) td.className = "board-text-cell";
+    return td;
+  }
+
+  function modelCell(entry) {
+    const {metadata, score} = entry;
+    const td = cell(undefined, true);
+    td.append(node("strong", metadata.model_name));
+    if (entry.paper && metadata.model_version.endsWith(" + Labell3D")) {
+      const version = node("small", metadata.model_version.replace(/Labell3D$/, ""));
+      const link = node("a", "Labell");
+      link.append(node("span", "3D"));
+      link.lastElementChild.className = "project-3d";
+      link.href = "#hero-labell3d";
+      version.append(link);
+      td.append(version);
+    } else if (metadata.model_version) td.append(node("small", metadata.model_version));
+    const links = [["Code", metadata.code_url], ["Weights", metadata.weights_url], ["Paper", metadata.paper_url]]
+      .map(([label, href]) => safeLink(label, href)).filter(Boolean);
+    if (metadata.architecture || links.length || score.by_bridge) {
+      const details = node("details");
+      details.append(node("summary", "Method details"));
+      if (metadata.architecture) details.append(node("p", metadata.architecture));
+      if (score.by_bridge) {
+        const metrics = node("ul");
+        for (const [bridge, metric] of Object.entries(score.by_bridge)) {
+          metrics.append(node("li", `${bridge} Dice ${percentage.format(metric.dice)}`));
+        }
+        details.append(metrics);
+      }
+      details.append(...links);
+      td.append(details);
+    }
+    return td;
+  }
+
+  function trackRows(id) {
+    const rows = entries.get(id) || [];
+    const baseline = paperBaselines.get(id);
+    const track = tracks.get(id);
+    if (baseline.reference_sha256 !== track.reference_sha256 || baseline.protocol !== track.protocol) return rows;
+    return [{id: `paper-${id}`, paper: true, score: baseline.score, metadata: {
+      model_name: "Ours (WACV 2027)", model_version: baseline.method,
+      display_name: "Bartczak et al.", affiliation: "KU Leuven"
+    }}, ...rows];
+  }
+
+  function compareTracks() {
+    const byModel = new Map();
+    for (const [index, track] of [...paperBaselines.keys()].entries()) {
+      for (const entry of trackRows(track)) {
+        const {metadata} = entry;
+        const name = [metadata.display_name, metadata.affiliation, metadata.model_name, metadata.model_version];
+        const key = entry.paper ? "paper" : JSON.stringify(name.map(value => (value ?? "").trim().toLowerCase()));
+        if (!byModel.has(key)) byModel.set(key, [[], []]);
+        byModel.get(key)[index].push(entry);
+      }
+    }
+    const comparisons = [];
+    for (const [left, right] of byModel.values()) {
+      const pairs = left.length <= 1 && right.length <= 1 ? [[left[0], right[0]]] :
+        [...left.map(entry => [entry, undefined]), ...right.map(entry => [undefined, entry])];
+      for (const pair of pairs) {
+        const entry = pair[0] || pair[1];
+        comparisons.push({id: entry.id, entries: pair, name: entry.metadata.model_name,
+          submitter: entry.metadata.display_name, rank: entry.paper ? 0 : Math.min(...pair.filter(Boolean).map(row => row.rank))});
+      }
+    }
+    return comparisons.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  }
+
+  function renderTable(comparisons) {
+    const body = document.createDocumentFragment();
+    for (const comparison of comparisons) {
+      const {id, entries: pair} = comparison;
+      const entry = pair[0] || pair[1];
+      const {metadata} = entry;
+      const row = node("tr");
+      row.dataset.comparisonId = id;
+      if (entry.paper) row.className = "board-paper-row";
+      const author = cell(metadata.display_name, true);
+      if (metadata.affiliation) author.append(node("small", metadata.affiliation));
+      const contact = safeLink("Profile", metadata.contact_url);
+      if (contact) author.append(contact);
+      const model = modelCell(entry);
+      if (entry.paper && pair[1] && pair[1] !== entry) {
+        model.append(modelCell(pair[1]).querySelector("small"));
+      } else if (!entry.paper) {
+        const ranks = pair.flatMap((item, index) => item ? [`${index === 0 ? "2D" : "3D"} #${item.rank}`] : []);
+        model.append(node("small", ranks.join(" · ")));
+        const access = availability[metadata.availability];
+        if (access) model.append(node("small", access));
+      }
+      row.append(model, author);
+      pair.forEach((result, index) => {
+        const score = result?.score;
+        for (const [metricIndex, key] of metricNames.entries()) {
+          const metric = cell(Number.isFinite(score?.[key]) ? percentage.format(score[key]) : "—");
+          metric.dataset.scoreKey = `${index}/${key}`;
+          if (!result) metric.title = `No ${index === 0 ? "2D" : "3D"} result`;
+          if (!metricIndex) metric.className = "board-track-start";
+          row.append(metric);
+        }
+        for (const cutoff of cutoffs) {
+          const found = score?.instance_detection?.[cutoff]?.found;
+          const total = score?.reference_instances;
+          const match = Number.isInteger(found) && total > 0;
+          const count = cell(match ? `${found}/${total}` : "—");
+          count.dataset.scoreKey = `${index}/${cutoff}`;
+          if (match) count.append(node("small", percentage.format(found / total)));
+          count.className = "board-match-value";
+          row.append(count);
+        }
+      });
+      body.append(row);
+    }
+    if (!comparisons.length) {
+      const empty = cell("No benchmark scores available.");
+      empty.colSpan = 2 + 2 * (metricNames.length + cutoffs.length);
+      const row = node("tr");
+      row.append(empty);
+      body.append(row);
+    }
+    tableBody.replaceChildren(body);
+  }
+
+  function render() {
+    const comparisons = compareTracks();
+    renderTable(comparisons);
+    renderCharts(comparisons);
+  }
+
+  async function refreshPublic() {
+    const request = ++publicRequest;
+    const availableTracks = [...liveTracks];
+    const results = await Promise.allSettled(availableTracks.map(track => api(`/leaderboard?${new URLSearchParams({track})}`)));
+    if (request !== publicRequest) return;
+    results.forEach((result, index) => {
+      if (result.status !== "fulfilled") return;
+      const {reference, entries: rows} = result.value;
+      tracks.set(availableTracks[index], reference);
+      entries.set(availableTracks[index], rows);
+    });
+    const failure = results.some(result => result.status === "rejected");
+    boardStatus.textContent = failure ? "Some published results could not be loaded." : "";
+    boardStatus.hidden = !failure;
+    render();
+  }
+
+  function actionButton(text, id, action) {
+    const button = node("button", text);
+    button.type = "button";
+    button.className = "board-button";
+    button.dataset.entry = id;
+    button.dataset.action = action;
+    return button;
+  }
+
+  async function refreshMine() {
+    const status = get("leaderboard-mine-status");
+    const requestSession = session;
+    status.textContent = "Loading your results…";
+    try {
+      const rows = await api("/leaderboard/mine", {authenticated: true});
+      if (requestSession !== session) return;
+      const list = rows.map((entry) => {
+        const li = node("li");
+        li.append(node("span", `${entry.metadata.model_name} · ${entry.score.track} · ${entry.status}`));
+        if (entry.status === "published") li.append(actionButton("Withdraw result", entry.id, "withdraw"));
+        return li;
+      });
+      get("leaderboard-mine-list").replaceChildren(...list);
+      status.textContent = rows.length ? "" : "You have no published results.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  async function refreshAdmin() {
+    const status = get("leaderboard-admin-status");
+    const requestSession = session;
+    status.textContent = "Loading moderation records…";
+    try {
+      const rows = await api("/admin/entries", {authenticated: true});
+      if (requestSession !== session) return;
+      adminEntries.clear();
+      for (const entry of rows) adminEntries.set(entry.id, entry);
+      const owners = new Map(rows.map((row) => [row.author.id, row]));
+      const selected = banAccount.value;
+      banAccount.replaceChildren(...[...owners.values()].map((row) => {
+        const ban = row.ban ? (row.ban.until ? ` · blocked until ${dates.format(new Date(row.ban.until))}` : " · blocked indefinitely") : "";
+        const option = node("option", `${row.author.login} (${row.author.id})${ban}`);
+        option.value = row.author.id;
+        return option;
+      }));
+      if (owners.has(selected)) banAccount.value = selected;
+      const body = document.createDocumentFragment();
+      for (const entry of rows) {
+        const row = node("tr");
+        const contact = cell(entry.author.login, true);
+        contact.append(node("small", entry.author.email));
+        const action = cell();
+        action.append(actionButton("Edit details", entry.id, "edit"));
+        if (entry.status === "published") action.append(actionButton("Hide result", entry.id, "hide"));
+        if (entry.status === "hidden") action.append(actionButton("Restore result", entry.id, "restore"));
+        row.append(modelCell(entry), cell(entry.score.track), contact, cell(entry.status), action);
+        body.append(row);
+      }
+      get("leaderboard-admin-body").replaceChildren(body);
+      banForm.hidden = rows.length === 0;
+      get("leaderboard-admin-table").hidden = rows.length === 0;
+      status.textContent = rows.length ? "" : "There are no entries to moderate yet.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  document.addEventListener("benchmark:ready", async ({detail}) => {
+    if (!detail.leaderboard) return;
+    config = detail.leaderboard;
+    for (const track of detail.tracks) {
+      if (!paperBaselines.has(track.id)) continue;
+      liveTracks.add(track.id);
+      tracks.set(track.id, track);
+    }
+    document.querySelector("[data-live-leaderboard]").hidden = false;
+    get("moderation-unavailable").hidden = true;
+    void refreshPublic();
+    try {
+      await resumeSignIn();
+    } catch (error) {
+      authStatus.textContent = error.message;
+      if (!publication.hidden) publishStatus.textContent = error.message;
+    }
+  }, {once: true});
+
+  function openModerationTools() {
+    if (moderation.hidden || !account?.is_admin) return;
+    if (adminPanel.open) void refreshAdmin();
+    else adminPanel.open = true;
+  }
+  window.addEventListener("hashchange", openModerationTools);
+  get("leaderboard-edit-cancel").addEventListener("click", () => editDialog.close());
+
+  function formMetadata(form) {
+    return Object.fromEntries([...new FormData(form)].filter(([name, value]) => name !== "consent" && value.trim()));
+  }
+
+  editForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const id = editingId;
+    const button = editForm.querySelector("[type=submit]");
+    button.disabled = true;
+    editStatus.textContent = "Saving changes…";
+    try {
+      await api(`/admin/entries/${id}/metadata`, {body: formMetadata(editForm), authenticated: true});
+      editDialog.close();
+      await Promise.all([refreshAdmin(), refreshPublic()]);
+      get("leaderboard-admin-status").textContent = "Submission details updated.";
+    } catch (error) {
+      editStatus.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  render();
+
+  document.addEventListener("benchmark:scored", ({detail}) => showPublishOffer(detail));
+  document.addEventListener("benchmark:cleared", () => showPublishOffer());
+  publishOffer.addEventListener("click", () => togglePublication(publication.hidden));
+  get("benchmark-publish-cancel").addEventListener("click", () => {
+    publishForm.reset();
+    togglePublication(false);
+    publishOffer.focus();
+  });
+  for (const button of document.querySelectorAll("[data-board-signin]")) {
+    if (preview) button.textContent = "Continue with preview account";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        await signIn(button.dataset.boardSignin);
+      } catch (error) {
+        const status = button.dataset.boardSignin === "publish" ? publishStatus : authStatus;
+        status.textContent = error.message;
+        button.disabled = false;
+      }
+    });
+  }
+  get("leaderboard-signout").addEventListener("click", () => {
+    setAccount();
+    authStatus.textContent = "Signed out.";
+  });
+
+  publishForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!pendingScore || !account) return;
+    const score = pendingScore;
+    const consent = new FormData(publishForm).get("consent");
+    const metadata = formMetadata(publishForm);
+    const submit = publishForm.querySelector("[type=submit]");
+    submit.disabled = true;
+    publishStatus.textContent = "Publishing this result…";
+    try {
+      await api("/leaderboard", {body: {receipt: score.receipt, metadata, consent: consent === "on"}, authenticated: true});
+      if (pendingScore === score) {
+        pendingScore = undefined;
+        publishOffer.hidden = true;
+        updatePublicationForm();
+        const link = node("a", "View leaderboard");
+        link.href = "#leaderboard";
+        publishStatus.replaceChildren(document.createTextNode("Result published. "), link);
+      }
+      await refreshPublic();
+      if (minePanel.open) void refreshMine();
+      if (adminPanel.open) void refreshAdmin();
+    } catch (error) {
+      publishStatus.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  minePanel.addEventListener("toggle", () => { if (minePanel.open && account) void refreshMine(); });
+  adminPanel.addEventListener("toggle", () => { if (adminPanel.open && account?.is_admin) void refreshAdmin(); });
+
+  async function changeEntry(event, moderator) {
+    const button = event.target.closest("button[data-entry]");
+    if (!button) return;
+    const {entry, action} = button.dataset;
+    if (moderator && action === "edit") {
+      const record = adminEntries.get(entry);
+      if (!record || editForm.querySelector("[type=submit]").disabled) return;
+      editingId = entry;
+      for (const field of editFields.querySelectorAll("[name]")) field.value = record.metadata[field.name] ?? "";
+      editStatus.textContent = "";
+      editDialog.showModal();
+      return;
+    }
+    const status = get(moderator ? "leaderboard-admin-status" : "leaderboard-mine-status");
+    const path = moderator ? `/admin/entries/${entry}/visibility` : `/leaderboard/${entry}/withdraw`;
+    button.disabled = true;
+    try {
+      await api(path, {body: moderator ? {action} : {}, authenticated: true});
+      await Promise.all([refreshPublic(), moderator ? refreshAdmin() : refreshMine()]);
+      status.textContent = moderator ? `Result ${action === "hide" ? "hidden" : "restored"}.` : "Result withdrawn.";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
+  get("leaderboard-admin-body").addEventListener("click", (event) => changeEntry(event, true));
+  get("leaderboard-mine-list").addEventListener("click", (event) => changeEntry(event, false));
+
+  function updateBanDuration() {
+    const field = get("leaderboard-ban-days");
+    field.hidden = get("leaderboard-ban-action").value !== "temporary";
+    field.querySelector("input").disabled = field.hidden;
+  }
+
+  get("leaderboard-ban-action").addEventListener("change", updateBanDuration);
+  banForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(banForm));
+    const {account: id, action, duration_days, reason} = values;
+    const status = get("leaderboard-admin-status");
+    const button = banForm.querySelector("button");
+    button.disabled = true;
+    try {
+      const body = {action: action === "unban" ? "unban" : "ban", reason,
+        duration_days: action === "temporary" ? Number(duration_days) : null};
+      const response = await api(`/admin/accounts/${id}/ban`, {body, authenticated: true});
+      await refreshAdmin();
+      status.textContent = response.ban ? "Account blocked from publishing." : "Publishing ban lifted.";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();

@@ -1,40 +1,292 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="project-page">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow, noarchive">
-  <meta name="description" content="Labell3D and UBID-ER-3D — accepted at WACV 2027. The paper, code, dataset, and project materials will be added here.">
-  <meta name="theme-color" content="#143c50">
-  <meta property="og:title" content="Labell3D × UBID-ER-3D | WACV 2027">
-  <meta property="og:description" content="Project materials coming soon. This page will host the paper, code, dataset, and demonstrations.">
-  <meta property="og:type" content="website">
-  <title>Labell3D × UBID-ER-3D | WACV 2027 — Coming soon</title>
-  <style>
-    :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#435e6c;background:#f6f9fa;font-synthesis:none;line-height:1.7}
-    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:flex;flex-direction:column}a{color:#176f94;text-underline-offset:4px}a:hover{color:#087b72}a:focus-visible{outline:3px solid #d58b28;outline-offset:5px}
-    header{padding:23px 32px;border-bottom:1px solid #dfe8ec;background:#fff}.brand{display:flex;align-items:center;gap:11px;max-width:1040px;margin:auto;color:#143c50;font-size:.85rem;font-weight:650}.brand svg{width:29px;height:29px}.brand span{color:#859ba5;font-weight:400}
-    main{width:min(880px,calc(100% - 40px));margin:auto;padding:68px 0 55px;text-align:center}.venue{display:inline-block;margin:0 0 22px;padding:7px 16px;border:1px solid #b9dcd7;border-radius:999px;background:#eaf6f3;color:#126c64;font-size:.8rem;font-weight:700;letter-spacing:.1em}
-    h1{color:#143c50;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.12;letter-spacing:-.05em;font-weight:700;margin:0 0 28px}h1 span{display:block}.project{font-size:clamp(1.35rem,3vw,2rem);font-weight:650;letter-spacing:-.035em;color:#276f9c;margin:0 0 13px}.project strong{color:#087f79}.project span{color:#96abb3;font-weight:400;margin:0 10px}
-    .intro{max-width:650px;margin:0 auto 30px;font-size:1.04rem}.rule{width:56px;border:0;border-top:2px solid #b6d7da;margin:32px auto}.authors{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 22px;font-size:.9rem;margin:0 0 8px;color:#244b60}.affiliation{font-size:.78rem;margin:0;color:#6b818b}
-    .availability{margin:35px auto 0;padding:23px 26px;background:white;border:1px solid #dce7eb;border-radius:12px;max-width:640px}.availability p{font-size:.89rem;margin:0}.materials{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 24px;font-size:.71rem;text-transform:uppercase;letter-spacing:.08em;color:#4f7989;margin:16px 0 0;padding:0;list-style:none}.materials li::before{content:"○";color:#4c9d94;margin-right:7px}.contact{font-size:.8rem;margin:24px 0 0}
-    footer{border-top:1px solid #dfe8ec;padding:19px 20px;text-align:center;font-size:.7rem;color:#7b9099;background:#fff}footer p{margin:0}
-    @media(max-width:520px){header{padding:18px 20px}.brand{font-size:.74rem;gap:8px}main{padding:44px 0 38px}h1{font-size:2.55rem}.intro{font-size:.94rem}.project{font-size:1.4rem}.project span{margin:0 5px}.authors{font-size:.82rem;gap:5px 14px}.availability{padding:20px}.materials{font-size:.65rem;gap:9px 16px}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
+<meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
+<title>Labell3D × UBID-ER-3D · WACV 2027</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css">
+<script src="assets/site-config.js" defer></script><script src="assets/main.js" defer></script><script src="assets/leaderboard-charts.js" defer></script><script src="assets/leaderboard.js" defer></script><script src="assets/benchmark.js" defer></script>
+<link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
 <body>
-  <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#153d51"/><path d="m20 7 12 7v13l-12 7-12-7V14L20 7Zm0 0v14m12-7-12 7-12-7m12 7v13" stroke="#70d5c4" stroke-width="1.8" stroke-linejoin="round"/><path d="m8 27 12-6 12 6" stroke="#91b9e4" stroke-width="1.8"/><circle cx="20" cy="21" r="3" fill="#fff"/></svg>Labell3D <span>×</span> UBID-ER-3D</div></header>
-  <main>
-    <p class="venue">ACCEPTED AT WACV 2027</p>
-    <h1>Project materials<span>coming soon.</span></h1>
-    <p class="project"><strong>Labell3D</strong><span>×</span>UBID-ER-3D</p>
-    <p class="intro">Geometry-assisted annotation and exposed-rebar segmentation for comprehensive UAS-assisted bridge inspection.</p>
-    <hr class="rule">
-    <p class="authors"><span>Erkki T. Bartczak</span><span>Maarten Bassier</span><span>Maarten Vergauwen</span></p>
-    <p class="affiliation">Geomatics Research Group · KU Leuven · Gent, Belgium</p>
-    <div class="availability"><p>We are preparing the full project page.<br>The paper and research materials will be added at this address.</p><ul class="materials" aria-label="Materials planned for release"><li>Paper</li><li>Code</li><li>Dataset</li><li>Demonstrations</li></ul></div>
-    <p class="contact"><a href="mailto:erkkitobias.bartczak@kuleuven.be">Contact the authors</a></p>
-  </main>
-  <footer><p>Labell3D &amp; UBID-ER-3D · WACV 2027</p></footer>
+<a class="skip-link" href="#main">Skip to content</a>
+<svg class="icon-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></symbol>
+<symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+</svg>
+<header class="site-header">
+  <div class="wordmark" aria-label="Project tabs"><img src="assets/mark.svg" width="27" height="27" alt=""><a href="#hero-labell3d">Labell<span class="project-3d">3D</span></a><span aria-hidden="true">×</span><a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a></div>
+  <nav aria-label="Page sections"><a href="#leaderboard">Leaderboard</a><a href="#dataset">Dataset</a><a href="ETB_UBID-ER-3D_WACV2027.pdf" data-resource="paper">Paper</a></nav>
+  <div class="partner-logos" aria-label="Conference and institutions">
+    <a class="partner-wacv" href="https://wacv.thecvf.com/Conferences/2027"><img src="assets/branding/wacv-2027-300x108.png" width="300" height="108" alt="WACV 2027"></a>
+    <a class="partner-ku" href="https://www.kuleuven.be/english/campuses/ghent"><img src="assets/branding/ku-leuven.svg" width="91" height="33" alt="KU Leuven"><span>Campus Gent</span></a>
+    <a class="partner-fwo" href="https://www.fwo.be/en/"><img src="assets/branding/fwo.svg" width="78" height="31" alt="FWO Research Foundation Flanders"><span>1SH4O24N</span></a>
+  </div>
+</header>
+<main id="main">
+<section class="hero section-wrap" id="top" aria-labelledby="project-title">
+<div class="paper-masthead">
+  <h1 id="project-title"><a href="#hero-labell3d">Labell<span class="project-3d">3D</span></a>×<a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a>: Geometry-Assisted Label Reprojection for Exposed Rebar Segmentation in Comprehensive UAS-assisted Bridge Inspection Imagery</h1>
+  <div class="authors"><a href="https://github.com/ErToBar2">Erkki T. Bartczak<span aria-label="corresponding author">*</span></a><span>Maarten Bassier</span><span>Maarten Vergauwen</span></div>
+  <p class="affiliation"><strong>KU Leuven, Campus Gent</strong> · Geomatics Research Group<br>Department of Civil Engineering · Faculty of Engineering Technology</p>
+  <ul class="author-emails" aria-label="Author email addresses">
+    <li><a href="mailto:erkkitobias.bartczak@kuleuven.be">erkkitobias.bartczak@kuleuven.be</a></li>
+    <li><a href="mailto:maarten.bassier@kuleuven.be">maarten.bassier@kuleuven.be</a></li>
+    <li><a href="mailto:maarten.vergauwen@kuleuven.be">maarten.vergauwen@kuleuven.be</a></li>
+  </ul>
+  <div class="resource-pills" aria-label="Project links">
+    <a class="resource-pill" href="ETB_UBID-ER-3D_WACV2027.pdf" data-resource="paper"><svg aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
+    <a class="resource-pill" href="https://doi.org/10.48804/V7O2ED" data-resource="dataset"><svg aria-hidden="true"><use href="#i-data"/></svg>Download dataset</a>
+    <a class="resource-pill" href="https://github.com/ErToBar2/Labell3D_v0.9.5" data-resource="code"><svg aria-hidden="true"><use href="#i-code"/></svg><span>Labell<span class="project-3d">3D</span> on GitHub</span></a>
+    <a class="resource-pill" href="#top" data-resource="supplement" data-optional-resource hidden><svg aria-hidden="true"><use href="#i-layers"/></svg>Supplement</a>
+  </div>
+</div>
+<div class="hero-actions"><div class="hero-tabs" role="tablist" aria-label="Explore the project" hidden>
+<button type="button" role="tab" id="hero-tab-labell3d" aria-controls="hero-labell3d" aria-selected="true">Labell<span class="project-3d">3D</span></button>
+<button type="button" role="tab" id="hero-tab-ubid" aria-controls="hero-ubid" aria-selected="false" tabindex="-1">UBID-ER-<span class="project-3d">3D</span></button>
+</div></div>
+<div class="hero-view" id="hero-labell3d" role="tabpanel" aria-labelledby="hero-tab-labell3d">
+<section id="projection-demo" class="bridge-demo" aria-labelledby="projection-preview-title">
+<header class="bridge-header"><h2 id="projection-preview-title">Labell<span class="project-3d">3D</span>-Demo</h2></header>
+<fieldset disabled class="bridge-controls"><legend class="sr-only">Labell<span class="project-3d">3D</span> controls</legend>
+  <div class="view-toolbar">
+    <div class="edit-actions">
+      <button type="button" id="annotate" aria-pressed="false" aria-keyshortcuts="W" title="Start or resume drawing in the active view">Annotate (W)</button>
+      <button type="button" id="project-label" aria-keyshortcuts="Enter" hidden>Project (Enter)</button>
+      <button type="button" id="undo-edit" class="edit-icon" aria-label="Undo" title="Undo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M4 10h10a6 6 0 0 1 0 12" transform="translate(0 -2)"/></svg></button>
+      <button type="button" id="cancel-label" class="edit-icon" aria-label="Cancel" title="Cancel (Esc)" aria-keyshortcuts="Escape" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="browse-actions" role="group" aria-label="Browse">
+      <button type="button" id="previous-view">Previous</button>
+      <button type="button" id="next-view">Next</button>
+    </div>
+    <div class="display-actions">
+      <label class="bridge-toggle"><input type="checkbox" id="demo-filter" checked> Quality filter</label>
+      <label class="bridge-toggle"><input type="checkbox" id="demo-overlay" checked> Labels</label>
+      <button type="button" id="demo-reset" title="Restore the example, drawings and views to their starting state">Reset</button>
+    </div>
+  </div>
+  <div class="bridge-workspace">
+    <section class="bridge-pane mesh-pane" aria-labelledby="mesh-heading">
+      <h3 id="mesh-heading">3D surface</h3>
+      <div class="bridge-stage mesh-stage" id="mesh-stage" tabindex="0" role="group" aria-label="3D surface" aria-description="Drag to orbit, Shift-drag to pan and scroll to zoom. Ctrl-click a label to focus it.">
+        <canvas id="mesh-canvas" aria-label="Bridge mesh with projected labels"></canvas>
+        <canvas class="drawing-guide" id="mesh-guide" aria-hidden="true"></canvas>
+        <div class="orbit-tools" role="group" aria-label="Zoom">
+          <button type="button" id="mesh-out" aria-label="Zoom out">−</button>
+          <button type="button" id="mesh-in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+    </section>
+    <section class="bridge-pane image-pane" aria-labelledby="image-heading">
+      <h3 id="image-heading">Images</h3>
+      <div id="image-grid" class="image-grid"></div>
+    </section>
+  </div>
+</fieldset>
+<template id="image-template">
+  <div class="image-card">
+    <div class="bridge-stage image-stage" tabindex="0" role="group" aria-description="Scroll, pinch or use plus and minus to zoom. Drag to pan. Double-click or press Home to fit. Ctrl-click a label to focus it.">
+      <div class="image-plane" hidden>
+        <img class="registered-image" alt="" draggable="false">
+        <canvas class="image-labels" aria-hidden="true"></canvas>
+      </div>
+      <canvas class="drawing-guide" aria-hidden="true"></canvas>
+      <span class="image-message"></span><button type="button" class="image-retry" hidden>Retry</button>
+    </div>
+    <div class="image-foot">
+      <div class="image-caption"></div>
+      <div class="image-zoom" role="group" aria-label="Image zoom">
+        <button type="button" class="image-out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" class="image-in" aria-label="Zoom in" title="Zoom in">+</button>
+      </div>
+    </div>
+  </div>
+</template>
+<div class="bridge-footer">
+  <p id="demo-status" role="status">Loading the bridge section.</p>
+  <button type="button" id="demo-retry" hidden>Retry</button>
+  <a id="demo-local-link" href="http://127.0.0.1:8765/" hidden>Open private preview</a>
+</div>
+<noscript><p class="bridge-caption">Enable JavaScript to draw on the bridge.</p></noscript>
+</section>
+<section class="tiled-export" aria-labelledby="tiled-export-title">
+  <h2 id="tiled-export-title">Tiled export</h2>
+  <p>Compare the same training tiles under the three annotation policies. Blue outlines mark exposed rebar labels. Amber outlines mark regions excluded from training in the quality-screened export.</p>
+  <section class="tiled-example" aria-labelledby="tile-025002">
+    <h3 id="tile-025002">BR-03 · Tile 025002</h3>
+    <div class="tiled-grid">
+      <figure>
+        <button type="button" class="tile-zoom" aria-label="Enlarge BR-03 tile 025002, policy A" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/025002-a.webp" width="1216" height="1120" alt="BR-03 tile 025002 with manual labels" loading="lazy"></button>
+        <figcaption><strong>A · Manual labels</strong><span>Manual annotations in this view.</span></figcaption>
+      </figure>
+      <figure>
+        <button type="button" class="tile-zoom" aria-label="Enlarge BR-03 tile 025002, policy B" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/025002-b.webp" width="1216" height="1120" alt="BR-03 tile 025002 with all projections" loading="lazy"></button>
+        <figcaption><strong>B · All projections</strong><span>Manual and reprojected annotations.</span></figcaption>
+      </figure>
+      <figure>
+        <button type="button" class="tile-zoom" aria-label="Enlarge BR-03 tile 025002, policy C" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/025002-c.webp" width="1216" height="1120" alt="BR-03 tile 025002 with quality-screened" loading="lazy"></button>
+        <figcaption><strong>C · Quality-screened</strong><span>Retained labels and ignored regions.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="tiled-example" aria-labelledby="tile-002956">
+    <h3 id="tile-002956">BR-01 · Tile 002956</h3>
+    <div class="tiled-grid">
+      <figure>
+        <button type="button" class="tile-zoom" aria-label="Enlarge BR-01 tile 002956, policy A" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/002956-a.webp" width="1216" height="1120" alt="BR-01 tile 002956 with manual labels" loading="lazy"></button>
+        <figcaption><strong>A · Manual labels</strong><span>Manual annotations in this view.</span></figcaption>
+      </figure>
+      <figure>
+        <button type="button" class="tile-zoom" aria-label="Enlarge BR-01 tile 002956, policy B" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/002956-b.webp" width="1216" height="1120" alt="BR-01 tile 002956 with all projections" loading="lazy"></button>
+        <figcaption><strong>B · All projections</strong><span>Manual and reprojected annotations.</span></figcaption>
+      </figure>
+      <figure>
+        <button type="button" class="tile-zoom" aria-label="Enlarge BR-01 tile 002956, policy C" aria-haspopup="dialog" data-tile-zoom><img src="assets/tiled-export/002956-c.webp" width="1216" height="1120" alt="BR-01 tile 002956 with quality-screened" loading="lazy"></button>
+        <figcaption><strong>C · Quality-screened</strong><span>Retained labels and ignored regions.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+</section>
+</div>
+<div class="hero-view" id="hero-ubid" role="tabpanel" aria-labelledby="hero-tab-ubid">
+  <figure class="ubid-hero">
+    <img src="assets/paper-visual-abstract.webp" width="1952" height="858" alt="The paper’s visual abstract showing bridge inspection imagery, 3D label reprojection, and 2D and 3D evaluation of exposed rebar." loading="lazy">
+    <figcaption><a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> contains 22,059 registered images of five reinforced-concrete bridges, with calibrated cameras, textured meshes, and exposed-rebar labels. The benchmark uses all 2,329 images from the BR-05 test bridge, including views without target damage, and scores predictions in the original images and on the reconstructed surface.</figcaption>
+  </figure>
+  <section class="board-section hero-board" id="leaderboard" aria-labelledby="leaderboard-title">
+    <div class="section-heading"><h2 id="leaderboard-title">Benchmark leaderboard</h2></div>
+    <div id="results" class="board-comparison">
+      <h3 id="leaderboard-chart-title" aria-live="polite">Segmentation performance</h3>
+      <div class="board-carousel" role="group" aria-label="Leaderboard charts" aria-describedby="leaderboard-chart-title">
+        <button type="button" class="board-rotate" id="leaderboard-chart-prev" aria-label="Previous chart: instance segmentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div class="board-chart-pair" id="leaderboard-chart-pair">
+          <section class="board-chart-panel" aria-labelledby="leaderboard-2d-title"><h4 id="leaderboard-2d-title">2D performance</h4><div id="leaderboard-2d-chart"></div></section>
+          <section class="board-chart-panel" aria-labelledby="leaderboard-3d-title"><h4 id="leaderboard-3d-title">3D performance</h4><div id="leaderboard-3d-chart"></div></section>
+        </div>
+        <button type="button" class="board-rotate" id="leaderboard-chart-next" aria-label="Next chart: instance segmentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <div class="board-chart-legend" id="leaderboard-chart-legend" aria-label="Segmentation metrics"></div>
+      <p class="board-chart-description" id="leaderboard-chart-description" hidden></p>
+      <div class="board-chart-tooltip" id="leaderboard-chart-tooltip" role="tooltip" hidden></div>
+    </div>
+    <p id="leaderboard-status" role="status" hidden></p>
+    <div class="table-scroll board-table" tabindex="0" role="region" aria-label="Scrollable leaderboard table"><table>
+      <colgroup span="2"></colgroup><colgroup span="8"></colgroup><colgroup span="8"></colgroup>
+      <thead><tr><th rowspan="2" scope="col">Model</th><th rowspan="2" scope="col">Submitter</th><th colspan="8" scope="colgroup">2D performance</th><th colspan="8" scope="colgroup">3D performance</th></tr>
+      <tr><th scope="col">Dice</th><th scope="col">IoU</th><th scope="col">Precision</th><th scope="col">Recall</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.01</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.25</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.50</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.90</th><th scope="col">Dice</th><th scope="col">IoU</th><th scope="col">Precision</th><th scope="col">Recall</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.01</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.25</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.50</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.90</th></tr></thead>
+      <tbody id="leaderboard-body"><tr><td colspan="18">Enable JavaScript to view the benchmark scores.</td></tr></tbody>
+    </table></div>
+  </section>
+<details class="benchmark-section hero-benchmark" id="benchmark">
+<summary>Submit performance</summary>
+<div class="section-heading">
+<p>Submit stitched 2D masks or projected 3D surfaces.</p>
+</div>
+<p id="benchmark-preview-sample" hidden><a href="/__preview/sample/2d-test.zip">Download paper test ZIP</a> <span class="board-note">Archived predictions for the selected BR-05 test.</span></p>
+<form id="benchmark-form" class="benchmark-form" hidden>
+<div class="benchmark-field"><label for="benchmark-track">Track</label><select id="benchmark-track"></select></div>
+<label for="benchmark-file">Submission ZIP <input id="benchmark-file" type="file" accept=".zip,application/zip" required></label>
+<label id="benchmark-code-field" for="benchmark-code" hidden>Access code <input id="benchmark-code" type="password" autocomplete="off"></label>
+<button class="dialog-done" type="submit">Score submission</button>
+</form>
+<p id="benchmark-status" role="status">The online scorer is currently unavailable.</p>
+<button type="button" class="board-button" id="benchmark-retry" hidden>Reconnect to scorer</button>
+<div id="benchmark-result" hidden>
+<h3>Submission results</h3>
+<p id="benchmark-coverage" class="board-note" hidden></p>
+<dl id="benchmark-surface" class="benchmark-surface"></dl>
+<div id="benchmark-instance-results" class="table-scroll" hidden><table>
+<caption id="benchmark-instance-caption">One-to-one reference instance matches</caption>
+<thead><tr><th scope="col">IoU cutoff</th><th scope="col">Found</th><th scope="col">Instance recall</th></tr></thead>
+<tbody id="benchmark-instances"></tbody>
+</table></div>
+<button id="benchmark-download" class="dialog-done" type="button">Download score report (JSON)</button>
+<button id="benchmark-publish-offer" class="board-button" type="button" aria-controls="benchmark-publication" aria-expanded="false" hidden>Publish this result</button>
+</div>
+<section class="board-panel" id="benchmark-publication" aria-labelledby="benchmark-publication-title" hidden>
+<h3 id="benchmark-publication-title" tabindex="-1">Publish to the leaderboard</h3>
+<p id="benchmark-publish-summary"></p>
+<p class="board-note" id="benchmark-publish-note">Your verified GitHub email is visible to project moderators for follow-up. The leaderboard displays the score and the public details you enter below.</p>
+<div id="benchmark-publish-signin" hidden><button class="board-button" type="button" data-board-signin="publish">Sign in with GitHub to publish</button></div>
+<form id="benchmark-publish-form" class="board-stack" hidden>
+<div class="board-fields">
+<label>Model name<input name="model_name" maxlength="100" required></label>
+<label>Model or checkpoint version<input name="model_version" maxlength="80"></label>
+<label>Display name<input name="display_name" maxlength="100" autocomplete="name" required></label>
+<label>Affiliation<input name="affiliation" maxlength="150" autocomplete="organization"></label>
+<div class="benchmark-field"><label for="benchmark-model-availability">Availability</label><select id="benchmark-model-availability" name="availability"><option value="private">Private</option><option value="open-source">Open source</option><option value="weights-available">Weights available</option><option value="on-request">Available on request</option></select></div>
+<label>Code URL<input name="code_url" type="url" maxlength="2083"></label>
+<label>Weights URL<input name="weights_url" type="url" maxlength="2083"></label>
+<label>Paper or method URL<input name="paper_url" type="url" maxlength="2083"></label>
+<label>Public contact or profile URL<input name="contact_url" type="url" maxlength="2083"></label>
+<label class="board-wide">Architecture and training details<textarea name="architecture" rows="3" maxlength="800"></textarea></label>
+</div>
+<label class="board-consent"><input name="consent" type="checkbox" required> I want to publish this score and the public details above.</label>
+<div><button class="dialog-done" type="submit">Publish results</button> <button id="benchmark-publish-cancel" class="board-button" type="button">Keep score private</button></div>
+</form>
+<p id="benchmark-publish-status" role="status"></p>
+</section>
+<p id="benchmark-manage" hidden><a href="#moderation">Manage my submissions</a></p>
+</details>
+
+<section class="dataset-section" id="dataset" aria-labelledby="dataset-title"><div class="section-wrap"><div class="section-heading light"><h2 id="dataset-title">Full UAS-based bridge inspection dataset</h2><p>Registered, full-bridge UAS captures cover five reinforced-concrete canal bridges. They let researchers evaluate automated damage segmentation on real inspection imagery, including background views where false positives can occur.</p></div>
+<div class="capture-layout"><figure class="capture-video" id="capture-video"><video controls playsinline preload="none" poster="assets/bridge-03.jpg" aria-label="Accelerated BR-03 inspection image sequence, without narration"><source src="assets/br03-capture.mp4" type="video/mp4">Your browser does not support this video. <a href="assets/br03-capture.mp4">Download the BR-03 image sequence.</a></video><figcaption><span>BR-03 / Capture sequence</span><span>Accelerated inspection imagery · no narration</span></figcaption></figure><div class="capture-aside"><figure><div class="bridge-reconstruction-crop"><img src="assets/bridge-reconstruction.jpg" width="1500" height="790" alt="Textured bridge reconstruction surrounded by calibrated camera positions" loading="lazy"></div><figcaption>Images are registered to a common 3D scene.</figcaption></figure></div></div>
+<div class="bridge-grid" aria-label="The five bridges and their data splits">
+<figure><img src="assets/bridge-01.jpg" width="1800" height="1349" alt="UAS view of bridge BR-01" loading="lazy"><figcaption><span><b>BR-01</b><strong>7,469</strong> images</span><small>Train + validation</small></figcaption></figure>
+<figure><img src="assets/bridge-02.jpg" width="1800" height="1349" alt="UAS view of bridge BR-02" loading="lazy"><figcaption><span><b>BR-02</b><strong>4,353</strong> images</span><small>Train + validation</small></figcaption></figure>
+<figure><img src="assets/bridge-03.jpg" width="1800" height="1349" alt="UAS view of bridge BR-03" loading="lazy"><figcaption><span><b>BR-03</b><strong>5,148</strong> images</span><small>Train + validation</small></figcaption></figure>
+<figure><img src="assets/bridge-04.jpg" width="1800" height="1349" alt="UAS view of bridge BR-04" loading="lazy"><figcaption><span><b>BR-04</b><strong>2,760</strong> images</span><small class="validation-tag">Validation only</small></figcaption></figure>
+<figure><img src="assets/bridge-05.jpg" width="1800" height="1349" alt="UAS view of BR-05" loading="lazy"><figcaption><span><b>BR-05</b><strong>2,329</strong> images</span><small class="test-tag">Test</small></figcaption></figure>
+</div><p class="dark-note">BR-01–03 are split by physical 3D damage groups, with opposite-partition regions masked in shared images. BR-04 and BR-05 provide separate validation and test bridges.</p>
+</div></section>
+  <section class="board-panel moderation-panel" id="moderation" aria-labelledby="moderation-title" hidden>
+    <h2 id="moderation-title">Manage benchmark submissions</h2>
+    <p><a href="#leaderboard">Back to leaderboard</a></p>
+    <p id="moderation-unavailable" role="status">The submission service is unavailable.</p>
+<div class="board-account" data-live-leaderboard hidden>
+<button class="board-button" id="leaderboard-signin" type="button" data-board-signin="account">Sign in with GitHub</button>
+<span id="leaderboard-account" hidden></span><button class="board-button" id="leaderboard-signout" type="button" hidden>Sign out</button>
+<span id="leaderboard-auth-status" role="status"></span>
+</div>
+<details class="board-panel board-details" id="leaderboard-mine" hidden>
+<summary>My published scores</summary><p id="leaderboard-mine-status" role="status"></p><ul id="leaderboard-mine-list" class="board-entries"></ul>
+</details>
+<details class="board-panel board-details" id="leaderboard-admin" hidden>
+<summary>Moderation</summary>
+<p id="leaderboard-admin-status" role="status"></p>
+<form class="board-stack" id="leaderboard-ban-form" hidden>
+<div class="board-fields">
+<div class="benchmark-field"><label for="leaderboard-ban-account">GitHub account</label><select id="leaderboard-ban-account" name="account" required></select></div>
+<div class="benchmark-field"><label for="leaderboard-ban-action">Account action</label><select id="leaderboard-ban-action" name="action"><option value="temporary">Ban publishing temporarily</option><option value="indefinite">Ban publishing indefinitely</option><option value="unban">Lift publishing ban</option></select></div>
+<label id="leaderboard-ban-days">Days<input name="duration_days" type="number" min="1" max="3650" value="7" required></label>
+<label>Private moderation note<input name="reason" maxlength="500"></label>
+</div>
+<div><button class="board-button" type="submit">Apply account action</button></div>
+</form>
+<div id="leaderboard-admin-table" class="table-scroll board-table" tabindex="0" role="region" aria-label="Scrollable moderation table" hidden><table>
+<caption>Submitted results and verified contacts</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Track</th><th scope="col">Account and contact</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody id="leaderboard-admin-body"></tbody>
+</table></div>
+</details>
+  </section>
+</div>
+</section>
+</main>
+<footer class="site-footer section-wrap"><p>KU Leuven · Campus Gent</p><a href="#top">Back to top ↑</a></footer>
+<dialog id="tile-dialog" class="tile-dialog" aria-labelledby="tile-dialog-title">
+  <div class="tile-dialog-header"><h2 id="tile-dialog-title"></h2><button class="board-button" id="tile-dialog-close" type="button">Close</button></div>
+  <img id="tile-dialog-image" alt="">
+</dialog>
+<dialog id="leaderboard-edit" class="board-panel moderation-edit" aria-labelledby="leaderboard-edit-title">
+  <h2 id="leaderboard-edit-title">Edit submission details</h2>
+  <form class="board-stack" id="leaderboard-edit-form">
+    <div><button class="board-button" type="submit">Save changes</button> <button class="board-button" id="leaderboard-edit-cancel" type="button">Cancel</button></div>
+  </form>
+  <p id="leaderboard-edit-status" role="status"></p>
+</dialog>
 </body>
 </html>

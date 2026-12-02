@@ -1,0 +1,1909 @@
+{
+  "version": 2,
+  "bridge": "BR-01",
+  "mesh": {
+    "positions": "positions.bin",
+    "colors": "colors.bin",
+    "indices": "indices.bin",
+    "uvs": "uv.bin",
+    "texture": "surface.jpg",
+    "uvOrigin": "top-left",
+    "vertexCount": 17202,
+    "uniquePositions": 14547,
+    "triangleCount": 28282
+  },
+  "view": {
+    "target": [
+      0,
+      0,
+      0.05
+    ],
+    "eye": [
+      -7.3,
+      2.05,
+      -2.2
+    ],
+    "up": [
+      0,
+      0,
+      1
+    ],
+    "verticalFovDegrees": 40
+  },
+  "reference": {
+    "name": "Exposed reinforcement",
+    "sourceCamera": "DJI_20260722105028_0684_V",
+    "points": [
+      [
+        -0.2326644,
+        -0.9458901,
+        0.2409965
+      ],
+      [
+        -0.0665792,
+        -0.9490196,
+        0.1808151
+      ],
+      [
+        0.0063175,
+        -0.9451325,
+        0.1151101
+      ],
+      [
+        0.0011325,
+        -0.8750197,
+        0.1145092
+      ],
+      [
+        0.010041,
+        -0.8055494,
+        0.1143378
+      ],
+      [
+        0.0051398,
+        -0.7350413,
+        0.1137762
+      ],
+      [
+        -0.0101713,
+        -0.6639637,
+        0.1129254
+      ],
+      [
+        -0.0511245,
+        -0.5921131,
+        0.111342
+      ],
+      [
+        -0.062879,
+        -0.5332735,
+        0.1072936
+      ],
+      [
+        -0.0726205,
+        -0.4744364,
+        0.1033057
+      ],
+      [
+        -0.094722,
+        -0.4154284,
+        0.0989749
+      ],
+      [
+        -0.0998237,
+        -0.356553,
+        0.0951215
+      ],
+      [
+        -0.0254136,
+        -0.3460028,
+        0.0465436
+      ],
+      [
+        0.0771775,
+        -0.3352597,
+        -0.0025676
+      ],
+      [
+        0.1681021,
+        -0.3242709,
+        -0.0727919
+      ],
+      [
+        0.2540836,
+        -0.3131283,
+        -0.1446275
+      ],
+      [
+        0.3433508,
+        -0.3018116,
+        -0.2180399
+      ],
+      [
+        0.4169447,
+        -0.2904262,
+        -0.2927655
+      ],
+      [
+        0.4071089,
+        -0.2135875,
+        -0.2955711
+      ],
+      [
+        0.3968261,
+        -0.1365669,
+        -0.2983762
+      ],
+      [
+        0.3851373,
+        -0.0593968,
+        -0.3011616
+      ],
+      [
+        0.3697392,
+        0.0177999,
+        -0.3038803
+      ],
+      [
+        0.3625451,
+        0.0955375,
+        -0.3067716
+      ],
+      [
+        0.3536383,
+        0.1734559,
+        -0.309639
+      ],
+      [
+        0.3424594,
+        0.2514811,
+        -0.312469
+      ],
+      [
+        0.327937,
+        0.3294776,
+        -0.3152369
+      ],
+      [
+        0.3183462,
+        0.4080847,
+        -0.3181198
+      ],
+      [
+        0.3011244,
+        0.4862379,
+        -0.320845
+      ],
+      [
+        0.290636,
+        0.5652527,
+        -0.3237282
+      ],
+      [
+        0.2810891,
+        0.644661,
+        -0.3266444
+      ],
+      [
+        0.2697245,
+        0.724156,
+        -0.329531
+      ],
+      [
+        0.2149977,
+        0.7724405,
+        -0.2807237
+      ],
+      [
+        0.1440166,
+        0.8179826,
+        -0.2321118
+      ],
+      [
+        0.0816833,
+        0.7929205,
+        -0.1739033
+      ],
+      [
+        0.00524,
+        0.766218,
+        -0.1166713
+      ],
+      [
+        -0.0603676,
+        0.7412379,
+        -0.0604905
+      ],
+      [
+        -0.0385608,
+        0.6800579,
+        -0.071868
+      ],
+      [
+        -0.0148711,
+        0.6190781,
+        -0.0832242
+      ],
+      [
+        0.0101755,
+        0.5581944,
+        -0.0945695
+      ],
+      [
+        0.0410791,
+        0.4978257,
+        -0.1058972
+      ],
+      [
+        0.0560076,
+        0.419036,
+        -0.1016595
+      ],
+      [
+        0.0658352,
+        0.3400255,
+        -0.0974479
+      ],
+      [
+        0.088027,
+        0.2621894,
+        -0.0931931
+      ],
+      [
+        0.1076178,
+        0.1842279,
+        -0.088949
+      ],
+      [
+        0.0255429,
+        0.1789053,
+        -0.0356367
+      ],
+      [
+        -0.0410806,
+        0.174522,
+        0.0168809
+      ],
+      [
+        -0.0651933,
+        0.2459562,
+        0.0231882
+      ],
+      [
+        -0.0851675,
+        0.3176866,
+        0.0295901
+      ],
+      [
+        -0.1094727,
+        0.3890741,
+        0.0359263
+      ],
+      [
+        -0.1115908,
+        0.4498967,
+        0.0303319
+      ],
+      [
+        -0.1169172,
+        0.5106422,
+        0.0246561
+      ],
+      [
+        -0.1201125,
+        0.5718408,
+        0.0190019
+      ],
+      [
+        -0.2314129,
+        0.554916,
+        0.0907904
+      ],
+      [
+        -0.3531785,
+        0.5369048,
+        0.1601212
+      ],
+      [
+        -0.3537592,
+        0.4773136,
+        0.1683225
+      ],
+      [
+        -0.3591219,
+        0.4175558,
+        0.1763019
+      ],
+      [
+        -0.357314,
+        0.3587878,
+        0.1845179
+      ],
+      [
+        -0.3551181,
+        0.3002956,
+        0.1927182
+      ],
+      [
+        -0.3536347,
+        0.2287094,
+        0.1964819
+      ],
+      [
+        -0.3510738,
+        0.1575541,
+        0.2002821
+      ],
+      [
+        -0.3491585,
+        0.0866972,
+        0.2040487
+      ],
+      [
+        -0.3500638,
+        0.0216307,
+        0.2073761
+      ],
+      [
+        -0.3455321,
+        -0.0429112,
+        0.2109288
+      ],
+      [
+        -0.3398095,
+        -0.1071951,
+        0.2145309
+      ],
+      [
+        -0.3344174,
+        -0.1712905,
+        0.2181181
+      ],
+      [
+        -0.3263374,
+        -0.2351561,
+        0.2218234
+      ],
+      [
+        -0.3221927,
+        -0.2989018,
+        0.2253563
+      ],
+      [
+        -0.3126082,
+        -0.3712718,
+        0.2270117
+      ],
+      [
+        -0.3018712,
+        -0.4435003,
+        0.2287337
+      ],
+      [
+        -0.2910872,
+        -0.5156063,
+        0.2304738
+      ],
+      [
+        -0.2806989,
+        -0.5875896,
+        0.2322125
+      ],
+      [
+        -0.2731319,
+        -0.6593568,
+        0.2338407
+      ],
+      [
+        -0.2639507,
+        -0.7310587,
+        0.235559
+      ],
+      [
+        -0.2538303,
+        -0.8027127,
+        0.237338
+      ],
+      [
+        -0.2442485,
+        -0.8742603,
+        0.2391115
+      ]
+    ],
+    "sourceVertices": 18,
+    "group": "a3r_db503cdab98223c855699cf550141b62",
+    "originalAnnotationLine": 2,
+    "pixels": [
+      [
+        659.10798,
+        216.18546
+      ],
+      [
+        656.34599,
+        233.23382
+      ],
+      [
+        653.61239,
+        250.2648
+      ],
+      [
+        633.81883,
+        250.8608
+      ],
+      [
+        614.12794,
+        251.44955
+      ],
+      [
+        594.53559,
+        252.03131
+      ],
+      [
+        575.03783,
+        252.60633
+      ],
+      [
+        555.63093,
+        253.17484
+      ],
+      [
+        539.57673,
+        254.46953
+      ],
+      [
+        523.58121,
+        255.75819
+      ],
+      [
+        507.64248,
+        257.04101
+      ],
+      [
+        491.75872,
+        258.31816
+      ],
+      [
+        488.87966,
+        270.52297
+      ],
+      [
+        486.01294,
+        282.71969
+      ],
+      [
+        483.13412,
+        299.5141
+      ],
+      [
+        480.27629,
+        316.29747
+      ],
+      [
+        477.43915,
+        333.07095
+      ],
+      [
+        474.6224,
+        349.83565
+      ],
+      [
+        455.39503,
+        350.5772
+      ],
+      [
+        436.24027,
+        351.31607
+      ],
+      [
+        417.15537,
+        352.05236
+      ],
+      [
+        398.13766,
+        352.78617
+      ],
+      [
+        379.18457,
+        353.5176
+      ],
+      [
+        360.29364,
+        354.24674
+      ],
+      [
+        341.46251,
+        354.97367
+      ],
+      [
+        322.68888,
+        355.69849
+      ],
+      [
+        303.97056,
+        356.42128
+      ],
+      [
+        285.30541,
+        357.14211
+      ],
+      [
+        266.69138,
+        357.86107
+      ],
+      [
+        248.12649,
+        358.57823
+      ],
+      [
+        229.60879,
+        359.29365
+      ],
+      [
+        216.97772,
+        348.92933
+      ],
+      [
+        204.37113,
+        338.57472
+      ],
+      [
+        208.15907,
+        325.81775
+      ],
+      [
+        211.95599,
+        313.05497
+      ],
+      [
+        215.76209,
+        300.2859
+      ],
+      [
+        230.89606,
+        302.66996
+      ],
+      [
+        246.06032,
+        305.0556
+      ],
+      [
+        261.25592,
+        307.44295
+      ],
+      [
+        276.48391,
+        309.83212
+      ],
+      [
+        295.78994,
+        308.63065
+      ],
+      [
+        315.15231,
+        307.4248
+      ],
+      [
+        334.57339,
+        306.2144
+      ],
+      [
+        354.05559,
+        304.99928
+      ],
+      [
+        354.10951,
+        292.59126
+      ],
+      [
+        354.17175,
+        280.18031
+      ],
+      [
+        335.88032,
+        278.96779
+      ],
+      [
+        317.64234,
+        277.75466
+      ],
+      [
+        299.45581,
+        276.54087
+      ],
+      [
+        284.438,
+        278.13269
+      ],
+      [
+        269.45376,
+        279.72039
+      ],
+      [
+        254.50202,
+        281.30409
+      ],
+      [
+        255.58893,
+        264.06751
+      ],
+      [
+        256.68991,
+        246.82205
+      ],
+      [
+        271.60253,
+        244.45442
+      ],
+      [
+        286.54818,
+        242.08097
+      ],
+      [
+        301.52793,
+        239.70151
+      ],
+      [
+        316.5429,
+        237.31588
+      ],
+      [
+        335.02731,
+        235.8785
+      ],
+      [
+        353.56766,
+        234.43421
+      ],
+      [
+        372.16616,
+        232.98279
+      ],
+      [
+        389.34372,
+        231.64523
+      ],
+      [
+        406.57435,
+        230.30125
+      ],
+      [
+        423.85994,
+        228.95064
+      ],
+      [
+        441.20249,
+        227.5932
+      ],
+      [
+        458.60404,
+        226.2287
+      ],
+      [
+        476.06674,
+        224.85694
+      ],
+      [
+        496.02834,
+        223.92992
+      ],
+      [
+        516.07504,
+        222.99454
+      ],
+      [
+        536.2104,
+        222.0505
+      ],
+      [
+        556.43817,
+        221.09748
+      ],
+      [
+        576.76226,
+        220.13516
+      ],
+      [
+        597.18681,
+        219.16318
+      ],
+      [
+        617.71618,
+        218.18117
+      ],
+      [
+        638.35495,
+        217.18873
+      ]
+    ]
+  },
+  "defaultCameras": [
+    "DJI_20260722105028_0684_V",
+    "DJI_20260722105013_0663_V",
+    "DJI_20260722101736_0559_V",
+    "DJI_20260722094608_0477_V"
+  ],
+  "cameras": [
+    {
+      "id": "DJI_20260722105028_0684_V",
+      "label": "Camera 0684",
+      "image": "camera-0684.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -8.314993575,
+        -0.344257262,
+        -0.129833577
+      ],
+      "rotation": [
+        0.436413790148,
+        -0.899670765479,
+        -0.011641198843,
+        -0.032552596112,
+        -0.002858179056,
+        -0.999465937038,
+        0.899157012015,
+        0.43655966895,
+        -0.030533967817
+      ],
+      "fx": 1783.244535149094,
+      "fy": 1783.244535149094,
+      "cx": -377.23263279603225,
+      "cy": 377.34432945549776,
+      "brown": [
+        -0.1048122202441258,
+        -0.01221558883883136,
+        0.000139865470573509,
+        -0.0004013299085251241,
+        -0.004881481025619259
+      ],
+      "sampleScale": 2.087196960618283,
+      "framing": "detail",
+      "bearingDegrees": -177.63,
+      "elevationDegrees": -0.89,
+      "visibleMeshAreaFraction": 0.21746,
+      "depth": {
+        "file": "depth-0684.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0684.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 195.89,
+        "contrast": 0.17,
+        "clippedFraction": 0.15538,
+        "referenceDecision": "accepted",
+        "referenceReasons": [],
+        "referenceHasOriginal": true,
+        "referenceVisiblePixels": 131154,
+        "referenceWidthP20": 68.0
+      },
+      "original": "DJI_20260722105028_0684_V.JPG",
+      "originalSha256": "96c36e540543e38f18fdd30d55a42cac88e51fe25aa85f73292a9cd0a4ba3347",
+      "referenceMaskIoU": 0.9886,
+      "referenceMaskCropPixels": 32942,
+      "referenceNativeBox": [
+        3852,
+        1621,
+        882,
+        288
+      ],
+      "referenceBoundaryVisibleFraction": 1.0
+    },
+    {
+      "id": "DJI_20260722105013_0663_V",
+      "label": "Camera 0663",
+      "image": "camera-0663.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -9.575676764,
+        -6.929969376,
+        0.559625744
+      ],
+      "rotation": [
+        0.606891636898,
+        -0.794753940788,
+        -0.006979589229,
+        0.186310042489,
+        0.150796532132,
+        -0.970849614495,
+        0.772639054884,
+        0.587900144157,
+        0.2395877947
+      ],
+      "fx": 1439.5166040083907,
+      "fy": 1439.5166040083907,
+      "cx": 354.6033340550452,
+      "cy": -106.13738300514767,
+      "brown": [
+        -0.1048122202441258,
+        -0.01221558883883136,
+        0.000139865470573509,
+        -0.0004013299085251241,
+        -0.004881481025619259
+      ],
+      "sampleScale": 2.58557807769521,
+      "framing": "section",
+      "bearingDegrees": -144.11,
+      "elevationDegrees": 2.71,
+      "visibleMeshAreaFraction": 0.51772,
+      "depth": {
+        "file": "depth-0663.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0663.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 219.55,
+        "contrast": 0.1725,
+        "clippedFraction": 0.22343,
+        "referenceDecision": "accepted",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 48651,
+        "referenceWidthP20": 42.0
+      },
+      "original": "DJI_20260722105013_0663_V.JPG",
+      "originalSha256": "2cdd1645c0c3d6efbb32c221217e8358838a8938eb315d54dab5ea55e534eccb",
+      "referenceMaskIoU": 0.9583,
+      "referenceMaskCropPixels": 7562,
+      "referenceNativeBox": [
+        2545,
+        2966,
+        469,
+        171
+      ],
+      "referenceBoundaryVisibleFraction": 0.9867
+    },
+    {
+      "id": "DJI_20260722101736_0559_V",
+      "label": "Camera 0559",
+      "image": "camera-0559.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -7.604420835,
+        8.453901772,
+        0.2425566
+      ],
+      "rotation": [
+        -0.46726703283,
+        -0.884114656393,
+        0.001671640428,
+        0.309751213747,
+        -0.165478197262,
+        -0.936307188808,
+        0.828079528555,
+        -0.43698768928,
+        0.351178094142
+      ],
+      "fx": 3003.4098611644154,
+      "fy": 3003.4098611644154,
+      "cx": -771.8993768935369,
+      "cy": -935.5901499338277,
+      "brown": [
+        -0.09629066284431527,
+        -0.04153243671971319,
+        -6.827163404110525e-06,
+        -0.0003558865891295337,
+        0.02205485776567769
+      ],
+      "sampleScale": 1.2389049228644662,
+      "framing": "detail",
+      "bearingDegrees": 131.97,
+      "elevationDegrees": 1.22,
+      "visibleMeshAreaFraction": 0.20983,
+      "depth": {
+        "file": "depth-0559.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0559.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 22.76,
+        "contrast": 0.077,
+        "clippedFraction": 0.43149,
+        "referenceDecision": "ignored",
+        "referenceReasons": [
+          "overexposed_damage_support"
+        ],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 37200,
+        "referenceWidthP20": 50.0
+      },
+      "original": "DJI_20260722101736_0559_V.JPG",
+      "originalSha256": "4b3efdbb55e4fdd3fc2f65c195206e21317ea90ba3dcd858c4d494151cbbc2cd",
+      "referenceMaskIoU": 0.9673,
+      "referenceMaskCropPixels": 28164,
+      "referenceNativeBox": [
+        3821,
+        3288,
+        529,
+        236
+      ],
+      "referenceBoundaryVisibleFraction": 0.96
+    },
+    {
+      "id": "DJI_20260722094608_0477_V",
+      "label": "Camera 0477",
+      "image": "camera-0477.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        1.119226112,
+        11.188734303,
+        11.942879131
+      ],
+      "rotation": [
+        -0.919201746815,
+        0.393771287492,
+        0.003510242036,
+        0.232449839988,
+        0.549772527654,
+        -0.802319911087,
+        -0.317860379006,
+        -0.736677908575,
+        -0.59688394054
+      ],
+      "fx": 1302.8999932845174,
+      "fy": 1302.8999932845174,
+      "cx": 735.7244888646799,
+      "cy": 24.004368127477843,
+      "brown": [
+        -0.1042638287069444,
+        -0.01215146434644009,
+        0.0002043982300441625,
+        -0.0004418622240060625,
+        -0.004892401606913092
+      ],
+      "sampleScale": 2.851757140241249,
+      "framing": "section",
+      "bearingDegrees": 84.29,
+      "elevationDegrees": 46.72,
+      "visibleMeshAreaFraction": 0.24171,
+      "depth": {
+        "file": "depth-0477.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0477.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 499.19,
+        "contrast": 0.2406,
+        "clippedFraction": 0.0007,
+        "referenceDecision": "unobserved",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": null,
+        "referenceWidthP20": null
+      },
+      "original": "DJI_20260722094608_0477_V.JPG",
+      "originalSha256": "73ddcee474d240d957488da66d3731721a423f8939323e9588435425cf7eb3d5",
+      "referenceMaskIoU": null,
+      "referenceMaskCropPixels": null,
+      "referenceNativeBox": null,
+      "referenceBoundaryVisibleFraction": 0.0
+    },
+    {
+      "id": "DJI_20260722105043_0705_V",
+      "label": "Camera 0705",
+      "image": "camera-0705.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -7.499842607,
+        5.281240095,
+        0.548354011
+      ],
+      "rotation": [
+        -0.419115030011,
+        -0.9079313472,
+        -0.001805654826,
+        0.163608185664,
+        -0.073567550474,
+        -0.983778520349,
+        0.893070519725,
+        -0.412611783991,
+        0.179378266548
+      ],
+      "fx": 2393.08264229418,
+      "fy": 2393.08264229418,
+      "cx": -34.09038492849231,
+      "cy": -312.4536953383399,
+      "brown": [
+        -0.1048122202441258,
+        -0.01221558883883136,
+        0.000139865470573509,
+        -0.0004013299085251241,
+        -0.004881481025619259
+      ],
+      "sampleScale": 1.5553088338955956,
+      "framing": "detail",
+      "bearingDegrees": 144.85,
+      "elevationDegrees": 3.42,
+      "visibleMeshAreaFraction": 0.24512,
+      "depth": {
+        "file": "depth-0705.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0705.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 141.95,
+        "contrast": 0.1466,
+        "clippedFraction": 0.19873,
+        "referenceDecision": "accepted",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 59862,
+        "referenceWidthP20": 46.0
+      },
+      "original": "DJI_20260722105043_0705_V.JPG",
+      "originalSha256": "d708fcc43b174c671e92705d11d93e4e16a59144ea833d76340f6878fa299c8e",
+      "referenceMaskIoU": 0.9718,
+      "referenceMaskCropPixels": 25818,
+      "referenceNativeBox": [
+        3020,
+        2739,
+        695,
+        257
+      ],
+      "referenceBoundaryVisibleFraction": 0.9867
+    },
+    {
+      "id": "DJI_20260722104959_0642_V",
+      "label": "Camera 0642",
+      "image": "camera-0642.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -6.308623984,
+        -3.51717495,
+        1.197854624
+      ],
+      "rotation": [
+        0.154012165328,
+        -0.987975070124,
+        -0.013620343062,
+        -0.09831209324,
+        -0.001606229702,
+        -0.995154335944,
+        0.983165797439,
+        0.154604918552,
+        -0.097377276128
+      ],
+      "fx": 1931.3310619487477,
+      "fy": 1931.3310619487477,
+      "cx": 1106.238371916077,
+      "cy": 120.30786977295656,
+      "brown": [
+        -0.1048122202441258,
+        -0.01221558883883136,
+        0.000139865470573509,
+        -0.0004013299085251241,
+        -0.004881481025619259
+      ],
+      "sampleScale": 1.9271592774191726,
+      "framing": "detail",
+      "bearingDegrees": -150.86,
+      "elevationDegrees": 9.42,
+      "visibleMeshAreaFraction": 0.19296,
+      "depth": {
+        "file": "depth-0642.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0642.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 222.01,
+        "contrast": 0.1727,
+        "clippedFraction": 0.20961,
+        "referenceDecision": "accepted",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 110320,
+        "referenceWidthP20": 64.0
+      },
+      "original": "DJI_20260722104959_0642_V.JPG",
+      "originalSha256": "69917a65d0254f7d5210b725df1a52bfe4dbd34526f8670fc14d18079f9fbf6b",
+      "referenceMaskIoU": 0.9742,
+      "referenceMaskCropPixels": 31584,
+      "referenceNativeBox": [
+        956,
+        2145,
+        840,
+        234
+      ],
+      "referenceBoundaryVisibleFraction": 1.0
+    },
+    {
+      "id": "DJI_20260722105051_0717_V",
+      "label": "Camera 0717",
+      "image": "camera-0717.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -5.943188614,
+        -0.003908388,
+        -0.371593881
+      ],
+      "rotation": [
+        -0.05279199439,
+        -0.99860546937,
+        -0.000349103477,
+        -0.035135757913,
+        0.002206851328,
+        -0.999380112031,
+        0.997987216273,
+        -0.052747003252,
+        -0.035203264105
+      ],
+      "fx": 1510.3210929183758,
+      "fy": 1510.3210929183758,
+      "cx": 490.5632163277998,
+      "cy": 426.8715973434155,
+      "brown": [
+        -0.1048122202441258,
+        -0.01221558883883136,
+        0.000139865470573509,
+        -0.0004013299085251241,
+        -0.004881481025619259
+      ],
+      "sampleScale": 2.4643650884928108,
+      "framing": "detail",
+      "bearingDegrees": -179.96,
+      "elevationDegrees": -3.58,
+      "visibleMeshAreaFraction": 0.19918,
+      "depth": {
+        "file": "depth-0717.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0717.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 358.47,
+        "contrast": 0.1828,
+        "clippedFraction": 0.14099,
+        "referenceDecision": "accepted",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 228551,
+        "referenceWidthP20": 94.0
+      },
+      "original": "DJI_20260722105051_0717_V.JPG",
+      "originalSha256": "9e5ce1b45f12d4dfaa6d49183954578b90bd075325fa43d0d65a72a991c22c44",
+      "referenceMaskIoU": 0.9832,
+      "referenceMaskCropPixels": 37958,
+      "referenceNativeBox": [
+        1950,
+        1417,
+        1116,
+        372
+      ],
+      "referenceBoundaryVisibleFraction": 1.0
+    },
+    {
+      "id": "DJI_20260722094937_0640_V",
+      "label": "Camera 0640",
+      "image": "camera-0640.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -3.904197052,
+        10.285938533,
+        7.913426969
+      ],
+      "rotation": [
+        -0.605848063801,
+        -0.795554777567,
+        -0.006381181624,
+        -0.312875506184,
+        0.245626894957,
+        -0.917483703454,
+        0.731475933451,
+        -0.553859209876,
+        -0.397722182455
+      ],
+      "fx": 1290.6035242521937,
+      "fy": 1290.6035242521937,
+      "cx": -23.949953160103128,
+      "cy": -55.191759719976055,
+      "brown": [
+        -0.1042638287069444,
+        -0.01215146434644009,
+        0.0002043982300441625,
+        -0.0004418622240060625,
+        -0.004892401606913092
+      ],
+      "sampleScale": 2.878927795445374,
+      "framing": "section",
+      "bearingDegrees": 110.79,
+      "elevationDegrees": 35.73,
+      "visibleMeshAreaFraction": 0.2892,
+      "depth": {
+        "file": "depth-0640.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0640.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 141.65,
+        "contrast": 0.1715,
+        "clippedFraction": 0.27885,
+        "referenceDecision": "unobserved",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": null,
+        "referenceWidthP20": null
+      },
+      "original": "DJI_20260722094937_0640_V.JPG",
+      "originalSha256": "c4df5f7ebce9485477c2f26ab219a7dd1b21e93c6955f25e01dcf87e5a45da9b",
+      "referenceMaskIoU": null,
+      "referenceMaskCropPixels": null,
+      "referenceNativeBox": null,
+      "referenceBoundaryVisibleFraction": 0.0
+    },
+    {
+      "id": "DJI_20260722105025_0680_V",
+      "label": "Camera 0680",
+      "image": "camera-0680.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -9.246756054,
+        -2.40801293,
+        -0.075362405
+      ],
+      "rotation": [
+        0.434471133501,
+        -0.900631550614,
+        -0.009881507632,
+        -0.031165000072,
+        -0.004067886561,
+        -0.999505975505,
+        0.900146419715,
+        0.434564451304,
+        -0.029835561625
+      ],
+      "fx": 1087.0947815439729,
+      "fy": 1087.0947815439729,
+      "cx": 180.70491242297192,
+      "cy": 378.53171626510454,
+      "brown": [
+        -0.1048122202441258,
+        -0.01221558883883136,
+        0.000139865470573509,
+        -0.0004013299085251241,
+        -0.004881481025619259
+      ],
+      "sampleScale": 3.4237884653591246,
+      "framing": "section",
+      "bearingDegrees": -165.4,
+      "elevationDegrees": -0.45,
+      "visibleMeshAreaFraction": 0.50973,
+      "depth": {
+        "file": "depth-0680.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0680.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 290.29,
+        "contrast": 0.1749,
+        "clippedFraction": 0.17836,
+        "referenceDecision": "accepted",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 85780,
+        "referenceWidthP20": 54.0
+      },
+      "original": "DJI_20260722105025_0680_V.JPG",
+      "originalSha256": "ab33d44805b5227fd0f735ba645df5852a0fe45b8fd754d95f9bfa527b8d51ee",
+      "referenceMaskIoU": 0.9634,
+      "referenceMaskCropPixels": 7462,
+      "referenceNativeBox": [
+        3096,
+        1691,
+        667,
+        233
+      ],
+      "referenceBoundaryVisibleFraction": 0.9867
+    },
+    {
+      "id": "DJI_20260722085137_0827_V",
+      "label": "Camera 0827",
+      "image": "camera-0827.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        5.723931785,
+        -17.592799808,
+        7.888336718
+      ],
+      "rotation": [
+        0.981146405338,
+        -0.193259474346,
+        0.00158330906,
+        -0.067649480521,
+        -0.351096292183,
+        -0.933892360714,
+        0.181039440668,
+        0.916178022652,
+        -0.357550768048
+      ],
+      "fx": 2008.700308912563,
+      "fy": 2008.700308912563,
+      "cx": 1396.989293604094,
+      "cy": 128.11744726467026,
+      "brown": [
+        -0.1035636489669604,
+        -0.01495426066176108,
+        0.000177540464755616,
+        -0.0004752292684026152,
+        -0.001714508362556013
+      ],
+      "sampleScale": 1.8499555406360677,
+      "framing": "section",
+      "bearingDegrees": -71.98,
+      "elevationDegrees": 23.09,
+      "visibleMeshAreaFraction": 0.14923,
+      "depth": {
+        "file": "depth-0827.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0827.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 175.52,
+        "contrast": 0.2238,
+        "clippedFraction": 0.25226,
+        "referenceDecision": "unobserved",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": null,
+        "referenceWidthP20": null
+      },
+      "original": "DJI_20260722085137_0827_V.JPG",
+      "originalSha256": "4ecee1a61afee6afd8d50833c7142db4fed9737907fb87171dfb0783f08124e0",
+      "referenceMaskIoU": null,
+      "referenceMaskCropPixels": null,
+      "referenceNativeBox": null,
+      "referenceBoundaryVisibleFraction": 0.0
+    },
+    {
+      "id": "DJI_20260722085134_0824_V",
+      "label": "Camera 0824",
+      "image": "camera-0824.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -0.232965213,
+        -18.641722146,
+        7.885069249
+      ],
+      "rotation": [
+        0.984787783987,
+        -0.173730093693,
+        0.003297735014,
+        -0.0435781051,
+        -0.265305188249,
+        -0.963179166014,
+        0.168208112963,
+        0.948383367438,
+        -0.268840136698
+      ],
+      "fx": 2262.8570334561564,
+      "fy": 2262.8570334561564,
+      "cx": 738.5525722869428,
+      "cy": 4.233185795670552,
+      "brown": [
+        -0.1035636489669604,
+        -0.01495426066176108,
+        0.000177540464755616,
+        -0.0004752292684026152,
+        -0.001714508362556013
+      ],
+      "sampleScale": 1.642174565608577,
+      "framing": "section",
+      "bearingDegrees": -90.72,
+      "elevationDegrees": 22.93,
+      "visibleMeshAreaFraction": 0.10147,
+      "depth": {
+        "file": "depth-0824.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0824.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 120.48,
+        "contrast": 0.1929,
+        "clippedFraction": 0.08198,
+        "referenceDecision": "unobserved",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": null,
+        "referenceWidthP20": null
+      },
+      "original": "DJI_20260722085134_0824_V.JPG",
+      "originalSha256": "6e851cf1d796ec1b34d1567258e1a2dc4e09c6a83c4bae935d843bb5ff6412e9",
+      "referenceMaskIoU": null,
+      "referenceMaskCropPixels": null,
+      "referenceNativeBox": null,
+      "referenceBoundaryVisibleFraction": 0.0
+    },
+    {
+      "id": "DJI_20260722101727_0546_V",
+      "label": "Camera 0546",
+      "image": "camera-0546.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -25.659812168,
+        4.921426902,
+        0.278667344
+      ],
+      "rotation": [
+        -0.464224835116,
+        -0.885711300601,
+        0.003285490786,
+        0.311211173179,
+        -0.166584696442,
+        -0.935626605329,
+        0.829242369968,
+        -0.433318625147,
+        0.352976006196
+      ],
+      "fx": 2731.217847033294,
+      "fy": 2731.217847033294,
+      "cx": 1330.2117805493608,
+      "cy": -749.4600172306135,
+      "brown": [
+        -0.09629066284431527,
+        -0.04153243671971319,
+        -6.827163404110525e-06,
+        -0.0003558865891295337,
+        0.02205485776567769
+      ],
+      "sampleScale": 1.3623736628764487,
+      "framing": "section",
+      "bearingDegrees": 169.14,
+      "elevationDegrees": 0.61,
+      "visibleMeshAreaFraction": 0.53523,
+      "depth": {
+        "file": "depth-0546.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0546.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 27.88,
+        "contrast": 0.1011,
+        "clippedFraction": 0.43257,
+        "referenceDecision": "ignored",
+        "referenceReasons": [
+          "too_small_relative_to_source"
+        ],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 12573,
+        "referenceWidthP20": 20.0
+      },
+      "original": "DJI_20260722101727_0546_V.JPG",
+      "originalSha256": "83389a87b0bf7f952052b2622d7f2af15701d831c21cc498318b83ac93b65161",
+      "referenceMaskIoU": 0.9556,
+      "referenceMaskCropPixels": 7606,
+      "referenceNativeBox": [
+        1341,
+        3319,
+        291,
+        83
+      ],
+      "referenceBoundaryVisibleFraction": 1.0
+    },
+    {
+      "id": "DJI_20260722094429_0402_V",
+      "label": "Camera 0402",
+      "image": "camera-0402.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -7.71222734,
+        9.622004129,
+        11.91314905
+      ],
+      "rotation": [
+        -0.6535540986,
+        -0.756854230467,
+        -0.006222059756,
+        -0.340633561775,
+        0.301463002846,
+        -0.890555351737,
+        0.675896306245,
+        -0.579906657782,
+        -0.454832333355
+      ],
+      "fx": 1678.9277389443505,
+      "fy": 1678.9277389443505,
+      "cx": 211.56197373627538,
+      "cy": -192.74565979387722,
+      "brown": [
+        -0.1042638287069444,
+        -0.01215146434644009,
+        0.0002043982300441625,
+        -0.0004418622240060625,
+        -0.004892401606913092
+      ],
+      "sampleScale": 2.213051981144588,
+      "framing": "section",
+      "bearingDegrees": 128.71,
+      "elevationDegrees": 44.01,
+      "visibleMeshAreaFraction": 0.26037,
+      "depth": {
+        "file": "depth-0402.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0402.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 440.28,
+        "contrast": 0.1955,
+        "clippedFraction": 0.00143,
+        "referenceDecision": "unobserved",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": null,
+        "referenceWidthP20": null
+      },
+      "original": "DJI_20260722094429_0402_V.JPG",
+      "originalSha256": "67c2358eec1a57b5fa839894f3d4ca6073329093fc58f23c4f91d8da63a2b8d7",
+      "referenceMaskIoU": null,
+      "referenceMaskCropPixels": null,
+      "referenceNativeBox": null,
+      "referenceBoundaryVisibleFraction": 0.0
+    },
+    {
+      "id": "DJI_20260722101401_0351_V",
+      "label": "Camera 0351",
+      "image": "camera-0351.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        0.801873037,
+        9.677697498,
+        1.925188113
+      ],
+      "rotation": [
+        -0.937134848092,
+        0.348616722632,
+        0.015641521443,
+        -0.086417359062,
+        -0.188410112068,
+        -0.978280976879,
+        -0.338098087164,
+        -0.918132893634,
+        0.206692218247
+      ],
+      "fx": 1616.2211795662245,
+      "fy": 1616.2211795662245,
+      "cx": 882.7055231843998,
+      "cy": -275.2877138327247,
+      "brown": [
+        -0.1022334974570322,
+        -0.01759547246546339,
+        0.0001641919521412194,
+        -0.0004726440843197302,
+        -0.0006621556569105995
+      ],
+      "sampleScale": 2.2993302136318237,
+      "framing": "section",
+      "bearingDegrees": 85.26,
+      "elevationDegrees": 11.21,
+      "visibleMeshAreaFraction": 0.15333,
+      "depth": {
+        "file": "depth-0351.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0351.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 25.76,
+        "contrast": 0.0719,
+        "clippedFraction": 0.89963,
+        "referenceDecision": "unobserved",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": null,
+        "referenceWidthP20": null
+      },
+      "original": "DJI_20260722101401_0351_V.JPG",
+      "originalSha256": "d7bd3c02ecf34ccc44be6db505e4556e58d10b45f5d55956f0354dc9fa472a89",
+      "referenceMaskIoU": null,
+      "referenceMaskCropPixels": null,
+      "referenceNativeBox": null,
+      "referenceBoundaryVisibleFraction": 0.0
+    },
+    {
+      "id": "DJI_20260722105058_0727_V",
+      "label": "Camera 0727",
+      "image": "camera-0727.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -3.489564692,
+        -5.483289711,
+        -0.367923187
+      ],
+      "rotation": [
+        0.419088318594,
+        -0.90794541787,
+        -0.000315255754,
+        -0.036518825879,
+        -0.016509374426,
+        -0.999196585219,
+        0.907210756426,
+        0.418763129614,
+        -0.040075986592
+      ],
+      "fx": 799.7004179319864,
+      "fy": 799.7004179319864,
+      "cx": 554.5289994999209,
+      "cy": 405.33829136518943,
+      "brown": [
+        -0.1048122202441258,
+        -0.01221558883883136,
+        0.000139865470573509,
+        -0.0004013299085251241,
+        -0.004881481025619259
+      ],
+      "sampleScale": 4.6542211187376195,
+      "framing": "section",
+      "bearingDegrees": -122.47,
+      "elevationDegrees": -3.24,
+      "visibleMeshAreaFraction": 0.2977,
+      "depth": {
+        "file": "depth-0727.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0727.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 312.95,
+        "contrast": 0.1724,
+        "clippedFraction": 0.14611,
+        "referenceDecision": "accepted",
+        "referenceReasons": [],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 187124,
+        "referenceWidthP20": 116.0
+      },
+      "original": "DJI_20260722105058_0727_V.JPG",
+      "originalSha256": "3921a5135afa6b06e76bca61b1b0e31bf7470de2853753c60c2c516e6fe91e4d",
+      "referenceMaskIoU": 0.9705,
+      "referenceMaskCropPixels": 8591,
+      "referenceNativeBox": [
+        0,
+        1350,
+        758,
+        431
+      ],
+      "referenceBoundaryVisibleFraction": 0.6667
+    },
+    {
+      "id": "DJI_20260722105033_0691_V",
+      "label": "Camera 0691",
+      "image": "camera-0691.jpg",
+      "width": 864,
+      "height": 576,
+      "center": [
+        -5.872317631,
+        3.88539608,
+        0.101812883
+      ],
+      "rotation": [
+        0.068742246048,
+        -0.997584510335,
+        -0.009982401954,
+        -0.04473926122,
+        0.006913389677,
+        -0.998974776232,
+        0.996630775219,
+        0.069118375153,
+        -0.044155952063
+      ],
+      "fx": 1177.2584985842414,
+      "fy": 1177.2584985842414,
+      "cx": 32.65515768380747,
+      "cy": 321.660994791743,
+      "brown": [
+        -0.1048122202441258,
+        -0.01221558883883136,
+        0.000139865470573509,
+        -0.0004013299085251241,
+        -0.004881481025619259
+      ],
+      "sampleScale": 3.161567810534703,
+      "framing": "detail",
+      "bearingDegrees": 146.51,
+      "elevationDegrees": 0.83,
+      "visibleMeshAreaFraction": 0.22508,
+      "depth": {
+        "file": "depth-0691.bin",
+        "width": 288,
+        "height": 192,
+        "scale": 0.001,
+        "tolerance": 0.035
+      },
+      "evidence": {
+        "file": "evidence-0691.bin",
+        "width": 144,
+        "height": 96,
+        "channels": 6
+      },
+      "quality": {
+        "sharpness": 178.1,
+        "contrast": 0.1484,
+        "clippedFraction": 0.45175,
+        "referenceDecision": "ignored",
+        "referenceReasons": [
+          "excessive_projection_clipping"
+        ],
+        "referenceHasOriginal": false,
+        "referenceVisiblePixels": 81692,
+        "referenceWidthP20": 118.0
+      },
+      "original": "DJI_20260722105033_0691_V.JPG",
+      "originalSha256": "0b2955b7b55398530cf28fa5d235e368a6420535f8e1f7da42047e0d60d068ad",
+      "referenceMaskIoU": 0.9694,
+      "referenceMaskCropPixels": 5480,
+      "referenceNativeBox": [
+        4795,
+        1704,
+        485,
+        322
+      ],
+      "referenceBoundaryVisibleFraction": 0.32
+    }
+  ],
+  "provenance": {
+    "dataset": "UBID-ER-3D",
+    "doi": "https://doi.org/10.48804/V7O2ED",
+    "authors": [
+      "Erkki T. Bartczak",
+      "Maarten Bassier",
+      "Maarten Vergauwen"
+    ],
+    "sourceRelease": "Labell3D 0.9.5",
+    "partition": "train",
+    "meshFile": "Pont-LaMeuse_TexturedSimplified_Shifted.obj",
+    "meshSha256": "63a5e66ad251c4344ca86571ebe9fa3a8759b6f1475ffc1fd58ccb85b266f430",
+    "fullMeshFaces": 10001106,
+    "originWorldMetres": [
+      42.13178296187901,
+      -41.06713095289624,
+      100.20431602698746
+    ],
+    "sourceRoundtripMaxNativePx": 1.8331451766013172e-12,
+    "positions": "Original vertex-coloured triangles from a girder cross section, rebased to the group's surface centroid in metres.",
+    "texture": "Visible UV charts from the original RealityScan diffuse textures, packed in a 2048-square JPEG. Normalized UVs use the top-left texture edge as origin. Vertices are duplicated at texture seams. Original vertex colours remain available.",
+    "photos": "Brown undistortion and crop of the original registered photographs. No burned-in labels. Pixel centres start at (0,0).",
+    "depth": "Nearest intersection with the full mesh along each rectified ray. Positive camera-Z, uint16 little endian, 0 has no usable surface depth.",
+    "quality": "Reference decisions, reasons, source flags, visible native pixels and width P20 come from the released physical-group screening. Unobserved means the group has no saved decision for that camera. Crop-level sharpness is the variance of the four-neighbour Laplacian on decoded grey. Contrast is grey standard deviation / 255. Clipped fraction counts grey <= 5 or >= 250.",
+    "evidence": "Six bytes per cell in rectified row-major order. Channels 0, 1 and 2, divided by 255, give native-cell median luminance, fraction >= .96 and fraction <= .04. Bytes 3 and 4 are a little-endian uint16 divided by 4096 for median raw 3x3 Sobel magnitude. Byte 5 divided by 128 scales native area for Brown lens distortion. Image statistics use 8x8 cells anchored at native pixel (0,0), weighted RGB luminance (.2126, .7152, .0722), and equal-area averaging over 6x6 rectified pixels per exported cell. Nominal native rectified pixels per display pixel are given by sampleScale. Multiply squared sampleScale by 36 and byte 5 / 128 for native pixels per grid cell. This grid approximates region-specific image evidence for newly drawn polygons.",
+    "validation": "Reference mask IoU compares the projected source contour with the independently saved Labell3D mask after rectification, including any clipping at the photo boundary. Source-pixel discrepancies are measured before cropping. Mesh coverage weights triangles by area and requires a projected centroid in frame, positive depth within 35 mm of full-bridge ray depth, and a front-facing incidence cosine above .15."
+  },
+  "coverage": {
+    "surfaceAreaSquareMetres": 56.98561,
+    "originalFour": [
+      "DJI_20260722105028_0684_V",
+      "DJI_20260722105043_0705_V",
+      "DJI_20260722104959_0642_V",
+      "DJI_20260722105051_0717_V"
+    ],
+    "originalFourAreaFraction": 0.31597,
+    "allViewsAreaFraction": 0.99434
+  }
+}

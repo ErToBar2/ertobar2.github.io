@@ -1,0 +1,94 @@
+.bridge-demo {
+  --bg: #102a36;
+  --panel: #183541;
+  --ink: #a4f8d7;
+  --edge: #49636b;
+  color: #f2f7f6;
+  background: var(--bg);
+  border: 1px solid #26424d;
+  border-radius: 14px;
+  overflow: hidden;
+  text-align: left;
+  box-shadow: 0 10px 28px #142a3613;
+}
+.bridge-demo [hidden] {display: none !important}
+.bridge-demo .sr-only {position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden}
+.bridge-header, .view-toolbar, .bridge-footer {padding-inline: clamp(.8rem,2.4vw,1.5rem)}
+.bridge-header {padding-block: .9rem .7rem}
+.bridge-header h2 {margin: 0; color: white; font-size: clamp(1.45rem,2.8vw,2.05rem); font-weight: 650}
+.bridge-controls {border: 0; padding: 0; margin: 0; min-width: 0}
+.view-toolbar, .edit-actions, .browse-actions, .display-actions, .bridge-toggle, .bridge-footer {display: flex; align-items: center; flex-wrap: wrap}
+.view-toolbar {gap: .55rem .85rem; padding-block: .55rem .75rem}
+.edit-actions, .browse-actions {gap: .3rem}
+.display-actions {margin-left: auto; gap: .85rem}
+.bridge-toggle {gap: .36rem; cursor: pointer; font-size: .88rem; white-space: nowrap}
+.bridge-toggle input {width: 1rem; height: 1rem; accent-color: var(--ink)}
+.bridge-demo button, .bridge-footer a {border-radius: 5px; border: 1px solid #65818a; color: #f4faf8; background: #29444e; padding: .38rem .66rem; font: inherit; font-size: .87rem; line-height: 1.4; font-weight: 570}
+.bridge-demo button:hover:enabled, .bridge-footer a:hover {background: #385d68; border-color: #aacfc7}
+.bridge-demo #annotate {border-color: #89d3b9}
+.bridge-demo #annotate[aria-pressed=true], .bridge-demo #project-label:enabled {background: var(--ink); color: #103c32; border-color: var(--ink)}
+.bridge-demo button:disabled {opacity: .45; cursor: default}
+.bridge-demo :focus-visible {outline: 3px solid #c1e9ff; outline-offset: 2px}
+.bridge-demo .edit-icon {display: grid; place-items: center; padding: .38rem; min-width: 2rem; align-self: stretch}
+.edit-icon svg {width: 1.04rem; height: 1.04rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round}
+.bridge-workspace {display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.25fr); gap: 1px; background: #38525b; border-block: 1px solid #38525b}
+.bridge-pane {min-width: 0; padding: .7rem clamp(.62rem,1.4vw,1rem) .8rem; background: var(--panel)}
+.bridge-pane h3 {margin: 0 0 .45rem; color: white; font-size: 1rem; font-weight: 620}
+.mesh-pane {display: flex; flex-direction: column}
+.bridge-stage {position: relative; overflow: hidden; isolation: isolate; border-radius: 5px; background: #223b43; user-select: none}
+.bridge-stage canvas, .bridge-stage img, .image-plane {position: absolute; inset: 0; width: 100%; height: 100%; display: block}
+.bridge-stage img {max-width: none; pointer-events: none}
+.image-plane {transform-origin: top left}
+.drawing-guide {pointer-events: none}
+.mesh-stage {flex: 1; min-height: 15rem; background: radial-gradient(ellipse at 42% 45%,#42595c,#253a40 66%,#1d3037); cursor: grab; touch-action: none}
+.mesh-stage:active {cursor: grabbing}
+.image-grid {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .48rem .6rem}
+.image-card {min-width: 0}
+.image-stage {aspect-ratio: 1.5; cursor: pointer; touch-action: pan-y}
+.image-stage[data-zoomed] {cursor: grab; touch-action: none}
+.image-stage[data-zoomed]:active {cursor: grabbing}
+.bridge-stage.is-drawing {cursor: crosshair; touch-action: none}
+.bridge-stage[aria-current=true]::after, .bridge-stage.has-draft::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border: 2px solid #93ecc9; border-radius: inherit; pointer-events: none;
+}
+.bridge-stage.has-draft:not([aria-current=true])::after {border: 1px dashed #9ed5be}
+.bridge-stage[aria-current=true]::before, .bridge-stage.is-source::before {
+  content: "Active"; position: absolute; z-index: 2; top: .36rem; left: .36rem; border-radius: 3px;
+  padding: .1rem .37rem; background: #122f28eb; color: #d3ffe9; font-size: .76rem; font-weight: 650; pointer-events: none;
+}
+.bridge-stage.is-source::before {content: "Annotating"; background: #9af4cb; color: #12392c}
+.orbit-tools {position: absolute; right: .45rem; bottom: .45rem; z-index: 3; display: flex; gap: .23rem}
+.bridge-demo .orbit-tools button {width: 2.08rem; min-height: 2.08rem; padding: .25rem; font-size: 1rem; background: #132d37ea}
+.image-message, .image-retry {position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: #d4e2e4; font-size: .85rem; text-align: center}
+.image-message {width: 92%; pointer-events: none}
+.image-retry {z-index: 3}
+.image-caption {min-height: 1.55rem; padding: .22rem .12rem 0; color: #c4d7da; font-size: .82rem; line-height: 1.25}
+.image-foot {display: flex; align-items: center; justify-content: space-between; gap: .25rem; padding-top: .18rem}
+.image-zoom {display: flex; gap: .2rem; flex-shrink: 0}
+.bridge-demo .image-zoom button {font-size: 1rem; line-height: 1; padding: .18rem; width: 1.75rem; min-height: 1.6rem}
+.image-card:not([data-state="ready"]) .image-zoom {visibility: hidden}
+.image-card[data-decision="ignored"] .image-caption::before {content: ""; display: inline-block; vertical-align: middle; width: .56rem; height: .56rem; margin-right: .32rem; background: black; border: 1px solid #aeb9bd}
+.bridge-demo:has(#demo-filter:not(:checked)) .image-caption::before {display: none}
+.bridge-footer {padding-block: .54rem .63rem; background: #0c232e; gap: .55rem; color: #c4d7da; font-size: .85rem}
+#demo-status {margin: 0}
+.bridge-caption {padding: .5rem 1rem; color: #c1d5d9; font-size: .85rem}
+.transfer-archive > summary {cursor: pointer; font-weight: 600; color: var(--teal); padding: .8rem 0; font-size: .9rem}
+.transfer-archive[open] {margin-bottom: 1rem}
+@media (max-width: 850px) {
+  .bridge-workspace {grid-template-columns: minmax(0,1fr)}
+  .mesh-stage {flex: none; aspect-ratio: 2.2; min-height: 0}
+}
+@media (max-width: 580px) {
+  .view-toolbar {gap: .38rem .5rem}
+  .edit-actions {gap: .22rem}
+  .bridge-demo .edit-actions button {padding-inline: .42rem}
+  .display-actions {margin-left: 0}
+  .image-grid {gap: .32rem .4rem}
+  .image-caption {font-size: .79rem}
+}
+@media (pointer: coarse) {
+  .bridge-demo .image-zoom button {width: 2rem; min-height: 2rem}
+  .bridge-demo button, .bridge-demo .orbit-tools button {min-height: 2.75rem}
+  .bridge-demo .orbit-tools button {width: 2.75rem}
+  .bridge-demo .edit-icon {min-width: 2.75rem}
+}
