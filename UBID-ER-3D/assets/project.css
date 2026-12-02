@@ -34,9 +34,14 @@
   max-width: 24em;
   margin: 0 auto;
   color: var(--ku-blue);
-  font: 700 clamp(1.82rem, 4vw, 3.1rem)/1.07 "Times New Roman", Times, serif;
+  font: 700 clamp(1.68rem, 3.5vw, 2.8rem)/1.08 "Times New Roman", Times, serif;
   letter-spacing: -.025em;
   text-wrap: balance;
+}
+.paper-title-projects, .paper-title-subject { display: block; }
+.paper-title-projects { margin-bottom: .14em; }
+@media (max-width: 380px) {
+  .paper-title-projects { font-size: .92em; }
 }
 .paper-masthead h1 a { color: inherit; white-space: nowrap; text-decoration: none; }
 .paper-masthead h1 a:hover { text-decoration: underline; }
@@ -84,10 +89,12 @@
 .benchmark-preparation summary { cursor: pointer; color: var(--ku-blue); font-weight: 700; }
 .benchmark-preparation h3 { color: var(--ku-blue); font-size: 1rem; letter-spacing: 0; }
 .benchmark-preparation p, .benchmark-preparation pre { margin: .5rem 0 0; font-size: .9rem; }
+.benchmark-preparation code { overflow-wrap: anywhere; }
 .benchmark-preparation pre { padding: .65rem; background: white; border: 1px solid var(--ku-line); border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .benchmark-preparation-steps { margin: .9rem 0 0; padding-inline-start: 1.5rem; font-size: .9rem; }
 .benchmark-preparation-steps > li::marker { color: var(--ku-blue); font-weight: 700; }
 .benchmark-preparation-steps > li + li { margin-top: 1rem; }
+.benchmark-confidence { margin-top: .65rem; padding: .6rem .7rem; border-inline-start: 2px solid var(--ku-line); }
 #benchmark-preview-sample a { margin-inline-start: .65rem; white-space: nowrap; }
 .benchmark-upload { flex: 1 0 100%; min-width: 0; }
 .benchmark-dropzone {
