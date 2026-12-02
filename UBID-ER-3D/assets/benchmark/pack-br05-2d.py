@@ -21,12 +21,14 @@ def pack(frame_list, mask_directory, output):
     names = {row["frame_id"] for row in frames}
     if len(names) != len(frames) or any(Path(name).name != name or name in ("", ".", "..") for name in names):
         raise ValueError("The frame list has invalid or duplicate frame IDs.")
-    supplied = {p.stem for p in mask_directory.glob("*.png") if p.is_file()}
-    missing = names - supplied
-    if missing:
-        sample = ", ".join(sorted(missing)[:3])
-        raise ValueError(f"Missing {len(missing)} PNG masks, including {sample}. Use an all-zero PNG where there is no prediction.")
-    extras = supplied - names
+    supplied = {}
+    for path in mask_directory.iterdir():
+        if path.suffix.casefold() != ".png" or not path.is_file():
+            continue
+        if path.stem in supplied:
+            raise ValueError(f"Duplicate PNG masks for {path.stem}.")
+        supplied[path.stem] = path
+    extras = supplied.keys() - names
     if extras:
         raise ValueError(f"The mask folder contains {len(extras)} PNGs outside the frame list.")
 
@@ -39,8 +41,10 @@ def pack(frame_list, mask_directory, output):
             with archive.open(info, "w") as predictions:
                 for frame in frames:
                     name = frame["frame_id"]
+                    if name not in supplied:
+                        continue
                     height, width = frame["size"]
-                    with Image.open(mask_directory / f"{name}.png") as png:
+                    with Image.open(supplied[name]) as png:
                         if png.format != "PNG" or png.size != (width, height):
                             raise ValueError(f"{name}.png must be a {width} × {height} PNG.")
                         values = np.asarray(png)
@@ -57,20 +61,20 @@ def pack(frame_list, mask_directory, output):
                     row = {"frame_id": name, "segmentation": rle}
                     predictions.write((json.dumps(row, separators=(",", ":")) + "\n").encode("utf-8"))
         candidate.replace(output)
-    return len(frames)
+    return len(supplied)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("frames", type=Path, help="Downloaded frame list JSON")
-    parser.add_argument("masks", type=Path, help="Folder containing one <frame_id>.png per frame")
+    parser.add_argument("masks", type=Path, help="Folder containing <frame_id>.png masks for predicted frames")
     parser.add_argument("output", type=Path, help="Path for the submission ZIP")
     args = parser.parse_args()
     try:
         count = pack(args.frames, args.masks, args.output)
     except (OSError, KeyError, TypeError, ValueError) as error:
         parser.exit(1, f"Could not package predictions: {error}\n")
-    print(f"Packaged {count:,} masks in {args.output}")
+    print(f"Packaged {count:,} masks in {args.output}. Omitted frames are scored as no detections.")
 
 
 if __name__ == "__main__":

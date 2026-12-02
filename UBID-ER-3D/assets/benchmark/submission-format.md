@@ -89,16 +89,17 @@ native dimensions.
 Each record names a frame from the corresponding frame manifest and gives
 its stitched binary mask at native resolution in compressed COCO RLE.
 The `size` array is `[height, width]` and COCO runs use column-major
-order. Empty masks have explicit records. This lets the scorer distinguish
-an all-background prediction from a missing submission.
+order. Submit at most one record per frame. An omitted frame is scored as
+all background, the same as an explicit empty mask. An empty `predictions.jsonl`
+reports no detections across all frames.
 
 ```json
 {"frame_id":"example-frame","segmentation":{"size":[2,3],"counts":"6"}}
 ```
 
-The example describes an empty 2-by-3 mask. The scorer requires exactly
-one record per frame. Each mask uses the original pixel grid. Score a
-tile-trained model by stitching its outputs before encoding the full frame.
+The example describes an optional empty 2-by-3 mask. The scorer evaluates
+every frame in the manifest, including omitted frames. Each mask uses the
+original pixel grid. Stitch tile predictions before encoding the full frame.
 For a binary NumPy mask `mask`, use
 `pycocotools.mask.encode(np.asfortranarray(mask, dtype=np.uint8))` and
 decode its `counts` bytes as ASCII before writing the JSON record. The

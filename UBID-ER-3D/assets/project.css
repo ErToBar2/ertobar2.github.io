@@ -64,6 +64,7 @@
 #hero-ubid .dataset-section .section-wrap { padding-inline: clamp(1rem, 4vw, 2.75rem); }
 #hero-ubid .dataset-section .section-heading, #hero-ubid .dataset-section .section-heading > p { max-width: none; }
 #dataset .section-heading > p { margin: .55rem 0 0; color: #d7e7f2; font-size: .94rem; line-height: 1.55; }
+#dataset .section-heading > .dataset-takeaway { margin-top: .8rem; color: #f0f7fc; font-weight: 600; }
 #dataset .section-heading a { color: inherit; }
 #dataset .section-heading { margin-bottom: 1rem; }
 #dataset .capture-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 5.63fr); gap: .75rem; }
@@ -253,13 +254,16 @@
 
 .tiled-export { margin-top: 1.65rem; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--ku-line); border-radius: var(--radius); }
 .tiled-export h2 { color: var(--ku-blue); font-size: clamp(1.4rem, 2.5vw, 2rem); }
-.tiled-export > p { max-width: 76ch; margin-top: .55rem; color: #334d63; }
+.tiled-export > p, .tiled-example > p { margin-top: .55rem; color: #334d63; }
 .tiled-example { margin-top: 1.3rem; }
+.tiled-example + .tiled-example { padding-top: 1.25rem; border-top: 1px solid var(--ku-line); }
 .tiled-example h3 { margin-bottom: .65rem; color: var(--ku-blue); font-size: 1.05rem; letter-spacing: 0; }
+.tiled-example > p { margin-bottom: .75rem; }
 .tiled-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.45rem, 1.8vw, 1.2rem); }
 .tiled-grid figcaption { display: grid; gap: .16rem; padding-top: .45rem; color: #334d63; font-size: .85rem; line-height: 1.4; }
 .tiled-grid figcaption strong { color: var(--ku-blue); }
 .tile-zoom { display: block; width: 100%; padding: 0; border: 1px solid var(--ku-line); border-radius: 6px; overflow: hidden; background: var(--ku-wash); cursor: zoom-in; }
+.tile-zoom img { width: 100%; height: auto; }
 .tile-zoom:hover { border-color: var(--ku-blue); }
 .tile-dialog { width: min(94vw, 60rem); margin: auto; padding: .8rem; border: 1px solid var(--ku-line); border-radius: var(--radius); }
 .tile-dialog::backdrop { background: #142a36bf; }
@@ -267,6 +271,5 @@
 .tile-dialog-header h2 { color: var(--ku-blue); font-size: clamp(1rem, 2vw, 1.25rem); letter-spacing: 0; }
 .tile-dialog img { max-height: 77vh; object-fit: contain; }
 @media (max-width: 520px) {
-  .tiled-grid figcaption { font-size: .72rem; }
-  .tiled-grid figcaption strong { min-height: 2lh; }
+  .tiled-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
 }
