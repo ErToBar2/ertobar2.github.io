@@ -6,7 +6,7 @@ Submit one ZIP with exactly two files at its root.
 
 | File | Contents |
 | --- | --- |
-| `manifest.json` | The exact protocol manifest from the versioned BR-05 `reference.zip`. It identifies the benchmark, original mesh, reference, and per-face grid. |
+| `manifest.json` | The exact protocol manifest from the downloaded `br05-3d-grid.zip`. It identifies the benchmark, original mesh, reference, and per-face grid. |
 | `surface_cells.npz` | A NumPy archive with two numeric one-dimensional arrays named `cells` and `proposal_offsets`. |
 
 Use the original BR-05 triangle mesh identified by the manifest's
@@ -54,7 +54,7 @@ from io import BytesIO
 from zipfile import ZipFile
 import numpy as np
 
-with ZipFile("reference.zip") as reference:
+with ZipFile("br05-3d-grid.zip") as reference:
     manifest = reference.read("manifest.json")
     resolution = np.load(BytesIO(reference.read("resolution.npy")), allow_pickle=False)
 
