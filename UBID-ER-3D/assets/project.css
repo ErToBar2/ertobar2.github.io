@@ -68,7 +68,7 @@
 #dataset .capture-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 5.63fr); gap: .75rem; }
 #dataset .capture-layout figure, .damage-target-grid figure { overflow: hidden; border: 1px solid #476480; border-radius: 8px; }
 #dataset .capture-video video { max-height: none; border: 0; border-radius: 0; }
-#dataset .capture-layout figcaption, .damage-target-grid figcaption { padding: .4rem .55rem; color: #e4eff7; font-size: .8rem; }
+#dataset .capture-layout figcaption, .damage-target-grid figcaption { margin: 0; padding: .4rem .55rem; color: #e4eff7; font-size: .8rem; }
 .damage-targets { margin-top: 1.15rem; }
 .damage-targets h3 { margin-bottom: .55rem; font-size: 1.12rem; letter-spacing: 0; }
 .damage-target-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
