@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
 <meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
 <title>Labell3D × UBID-ER-3D · WACV 2027</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-upload-ux">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-cli">
 <script src="assets/site-config.js" defer></script><script src="assets/main.js" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/leaderboard.js?v=br05-upload-ux" defer></script><script src="assets/benchmark.js?v=br05-upload-ux" defer></script>
 <link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
@@ -193,7 +193,7 @@
       <h3 id="prepare-2d-title">2D · Full-image masks</h3>
       <ol class="benchmark-preparation-steps">
         <li><strong>Prepare full-image masks.</strong> Save one <code>&lt;frame_id&gt;.png</code> per image in a <code>masks</code> folder. Use single-channel PNGs at the original image dimensions, with 0 for background and 1 for exposed rebar. One-bit PNGs also work. Stitch tile predictions first and save an all-zero mask for each image without detections. The scorer applies the ignore regions from the benchmark reference.</li>
-        <li><strong>Save the downloads beside <code>masks</code>.</strong> Download the <a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> and the <a download href="assets/benchmark/pack-br05-2d.py">PNG-to-ZIP converter</a> into the parent folder. Check that you have one mask for each of the 2,329 listed frames.
+        <li><strong>Save the downloads beside <code>masks</code>.</strong> Download the <a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> and the <a download href="assets/benchmark/pack-br05-2d.py">PNG-to-ZIP converter</a> into the parent folder. The converter requires a mask for every one of the 2,329 listed frames, including empty masks.
           <pre><code>predictions/
   masks/             ← your PNGs
   br05-frames.json
@@ -210,27 +210,23 @@ python pack-br05-2d.py br05-frames.json masks br05-2d.zip</code></pre>
     <section aria-labelledby="prepare-3d-title">
       <h3 id="prepare-3d-title">3D · Surface predictions</h3>
       <ol class="benchmark-preparation-steps">
-        <li><strong>Download.</strong> In the <a href="https://doi.org/10.48804/V7O2ED">KU Leuven data repository</a>, download all ZIP parts under <strong>Bridges / BR-05</strong>. Extract them and the <a download href="assets/benchmark/Labell3D-0.9.6.zip">Labell3D ZIP</a> into the same parent folder. The app extracts into <code>Standalone/Labell3D-0.9.6</code>.</li>
-        <li><strong>Project.</strong> On Windows with Python 3.12, open <code>Start Labell3d.bat</code> in that app folder. Use the original BR-05 mesh, calibrated cameras, and images with the completed Labell3D prediction folder containing your masks and run metadata. Save <code>br05-run.json</code> in the app folder and run this command there in PowerShell.
-          <pre><code>.\.venv\Scripts\python.exe -m labell3d process `
-  --project .\br05-run --config .\br05-run.json</code></pre>
-          <details class="benchmark-projection-config">
-            <summary>Example projection config</summary>
-            <p>Replace the example paths with your extracted files and prediction folder.</p>
-            <pre><code>{
-  "assets": {
-    "mesh_obj": "C:/path/to/BR-05/bridge.obj",
-    "camera_csv": "C:/path/to/BR-05/cameras.csv",
-    "image_root": "C:/path/to/BR-05/images"
-  },
-  "options": {
-    "source": "prediction",
-    "predictionResults": "C:/path/to/completed-predictions"
-  }
-}</code></pre>
-          </details>
+        <li><strong>Download and arrange.</strong> Download all ZIP parts under <strong>Bridges / BR-05</strong> in the <a href="https://doi.org/10.48804/V7O2ED">KU Leuven data repository</a>. Extract the bridge as <code>Project/BR-05</code> and extract the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip">Labell<span class="project-3d">3D</span> 0.9.5 benchmark build</a> into <code>Project</code>.
+          <pre><code>Project/
+  BR-05/
+    1_images/
+    2_cameras/cameras.csv
+    3_model/
+  Standalone/Labell3D-0.9.5/
+  Prediction/
+    masks/
+      &lt;frame_id&gt;.png
+    polygons_json/  (optional)</code></pre>
         </li>
-        <li><strong>Export.</strong> Run <code>br05-run/Open Labell3d.bat</code>. In the processing dialog, select the completed prediction run and click <strong>Export benchmark submission</strong>.</li>
+        <li><strong>Add masks.</strong> Put one full-resolution binary prediction PNG per frame in <code>Prediction/masks</code>. The CLI applies the paper's mask cleanup. To include the paper's high-confidence single-view rule, add the matching Labell3D region score JSON files in <code>Prediction/polygons_json</code>. With PNGs alone, the refinement uses support from multiple views.</li>
+        <li><strong>Project and export.</strong> With Python 3.12 and a driver that supports OpenGL 4.3, run this from <code>Project</code> in PowerShell. It creates <code>Prediction/BR-05-project/project.labell3d.json</code>, refines the projected labels, and prints the path to <code>BR-05-benchmark-submission.zip</code>.
+          <pre><code>&amp; ".\Standalone\Labell3D-0.9.5\Start Labell3d.bat" `
+  benchmark-project --workspace "$PWD"</code></pre>
+        </li>
         <li><strong>Upload.</strong> Drop the exported ZIP below. Add your 2D prediction ZIP in the same submission to publish both scores on one row.</li>
       </ol>
       <p>For a custom projection pipeline, use the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 3D grid and manifest</a> and follow the <a href="assets/benchmark/submission-format.md">mesh-cell and ZIP specification</a>.</p>
