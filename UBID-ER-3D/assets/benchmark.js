@@ -10,6 +10,7 @@
   const form = document.getElementById("benchmark-form");
   const trackInput = document.getElementById("benchmark-track");
   const fileInput = document.getElementById("benchmark-file");
+  const runLabelInput = document.getElementById("benchmark-run-label");
   const codeInput = document.getElementById("benchmark-code");
   const status = document.getElementById("benchmark-status");
   const result = document.getElementById("benchmark-result");
@@ -119,13 +120,15 @@
         if (!tracks.has(scores.track)) return;
         trackInput.value = scores.track;
         selectTrack();
+        runLabelInput.value = scores.run_label ?? "";
         showScores(scores);
         status.textContent = "Scoring complete.";
       });
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const file = fileInput.files[0];
-        const track = trackInput.value;
+        const params = new URLSearchParams({track: trackInput.value});
+        if (runLabelInput.value.trim()) params.set("run_label", runLabelInput.value.trim());
         clearScores();
         if (!file || !file.name.toLowerCase().endsWith(".zip")) {
           status.textContent = "Choose a benchmark ZIP.";
@@ -137,13 +140,13 @@
         }
         button.disabled = true;
         trackInput.disabled = true;
-        fileInput.disabled = codeInput.disabled = true;
+        fileInput.disabled = codeInput.disabled = runLabelInput.disabled = true;
         form.setAttribute("aria-busy", "true");
         status.textContent = "Uploading and scoring your submission…";
         try {
           const headers = { "Content-Type": "application/zip" };
           if (codeInput.required) headers.Authorization = `Bearer ${codeInput.value}`;
-          const scored = await fetch(`${endpoint}/api/v1/score?track=${encodeURIComponent(track)}`, {
+          const scored = await fetch(`${endpoint}/api/v1/score?${params}`, {
             method: "POST", headers, body: file
           });
           const scores = await scored.json().catch(() => ({}));
@@ -161,7 +164,7 @@
         } finally {
           button.disabled = false;
           trackInput.disabled = false;
-          fileInput.disabled = codeInput.disabled = false;
+          fileInput.disabled = codeInput.disabled = runLabelInput.disabled = false;
           form.removeAttribute("aria-busy");
         }
       });

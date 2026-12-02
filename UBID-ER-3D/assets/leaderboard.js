@@ -156,6 +156,7 @@
     togglePublication(false);
     if (pendingScore) {
       const {report} = score;
+      if (report.run_label) publishForm.elements.model_name.value = report.run_label;
       get("benchmark-publish-summary").textContent = `${report.track === "3d" ? "3D" : "2D"} · Dice ${percentage.format(report.dice)}`;
     }
     updatePublicationForm();

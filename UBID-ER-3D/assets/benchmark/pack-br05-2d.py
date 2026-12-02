@@ -1,0 +1,71 @@
+"""Package native, binary BR-05 PNG predictions for UBID-ER-3D scoring."""
+
+import argparse
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+import numpy as np
+from PIL import Image
+from pycocotools import mask as coco_mask
+
+
+def pack(frame_list, mask_directory, output):
+    roster = json.loads(frame_list.read_text(encoding="utf-8"))
+    frames = roster["frames"]
+    manifest = roster["submission_manifest"]
+    if manifest.get("schema") != "ubid-er-3d.2d-submission.v1" or not frames:
+        raise ValueError("Use the benchmark's downloadable 2D frame list.")
+
+    names = {row["frame_id"] for row in frames}
+    if len(names) != len(frames) or any(Path(name).name != name or name in ("", ".", "..") for name in names):
+        raise ValueError("The frame list has invalid or duplicate frame IDs.")
+    supplied = {p.stem for p in mask_directory.glob("*.png") if p.is_file()}
+    missing = names - supplied
+    if missing:
+        sample = ", ".join(sorted(missing)[:3])
+        raise ValueError(f"Missing {len(missing)} PNG masks, including {sample}. Use an all-zero PNG where there is no prediction.")
+    extras = supplied - names
+    if extras:
+        raise ValueError(f"The mask folder contains {len(extras)} PNGs outside the frame list.")
+
+    with TemporaryDirectory(dir=output.parent) as temp:
+        candidate = Path(temp) / "submission.zip"
+        with ZipFile(candidate, "w", compression=ZIP_DEFLATED) as archive:
+            archive.writestr("manifest.json", json.dumps(manifest, separators=(",", ":")))
+            info = ZipInfo("predictions.jsonl")
+            info.compress_type = ZIP_DEFLATED
+            with archive.open(info, "w") as predictions:
+                for frame in frames:
+                    name = frame["frame_id"]
+                    height, width = frame["size"]
+                    with Image.open(mask_directory / f"{name}.png") as png:
+                        if png.format != "PNG" or png.size != (width, height):
+                            raise ValueError(f"{name}.png must be a {width} × {height} PNG.")
+                        values = np.asarray(png)
+                    if values.ndim != 2 or np.any((values != 0) & (values != 1) & (values != 255)):
+                        raise ValueError(f"{name}.png must be a single-channel binary mask with values 0 and 1 or 255.")
+                    encoded = coco_mask.encode(np.asfortranarray(values != 0, dtype=np.uint8))
+                    rle = {"size": encoded["size"], "counts": encoded["counts"].decode("ascii")}
+                    row = {"frame_id": name, "segmentation": rle}
+                    predictions.write((json.dumps(row, separators=(",", ":")) + "\n").encode("utf-8"))
+        candidate.replace(output)
+    return len(frames)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("frames", type=Path, help="Downloaded frame list JSON")
+    parser.add_argument("masks", type=Path, help="Folder containing one <frame_id>.png per frame")
+    parser.add_argument("output", type=Path, help="Path for the submission ZIP")
+    args = parser.parse_args()
+    try:
+        count = pack(args.frames, args.masks, args.output)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        parser.exit(1, f"Could not package predictions: {error}\n")
+    print(f"Packaged {count:,} masks in {args.output}")
+
+
+if __name__ == "__main__":
+    main()

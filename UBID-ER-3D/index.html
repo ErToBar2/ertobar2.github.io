@@ -22,7 +22,7 @@
   <nav aria-label="Page sections"><a href="#leaderboard">Leaderboard</a><a href="#dataset">Dataset</a><a href="ETB_UBID-ER-3D_WACV2027.pdf" data-resource="paper">Paper</a></nav>
   <div class="partner-logos" aria-label="Conference and institutions">
     <a class="partner-wacv" href="https://wacv.thecvf.com/Conferences/2027"><img src="assets/branding/wacv-2027-300x108.png" width="300" height="108" alt="WACV 2027"></a>
-    <a class="partner-ku" href="https://www.kuleuven.be/english/campuses/ghent"><img src="assets/branding/ku-leuven.svg" width="91" height="33" alt="KU Leuven"><span>Campus Gent</span></a>
+    <a class="partner-ku" href="https://iiw.kuleuven.be/onderzoek/geomatics"><img src="assets/branding/ku-leuven.svg" width="91" height="33" alt="KU Leuven"><span>Campus Gent</span></a>
     <a class="partner-fwo" href="https://www.fwo.be/en/"><img src="assets/branding/fwo.svg" width="78" height="31" alt="FWO Research Foundation Flanders"><span>1SH4O24N</span></a>
   </div>
 </header>
@@ -184,12 +184,32 @@
 <details class="benchmark-section hero-benchmark" id="benchmark">
 <summary>Submit performance</summary>
 <div class="section-heading">
-<p>Submit stitched 2D masks or projected 3D surfaces.</p>
+<p>Upload a ZIP of exposed-rebar predictions from your model. Choose 2D for image masks or 3D for surface predictions. Review your scores before choosing whether to publish them.</p>
 </div>
+<details class="benchmark-preparation">
+  <summary>How to prepare a prediction ZIP</summary>
+  <div class="benchmark-preparation-grid">
+    <section aria-labelledby="prepare-2d-title">
+      <h3 id="prepare-2d-title">2D · Full-image masks</h3>
+      <p>Save a single-channel PNG named <code>&lt;frame_id&gt;.png</code> for each of the 2,329 images in the frame list. Use the original dimensions, 0 for background and 1 or 255 for exposed rebar. Stitch tile predictions first and save an all-zero mask for frames with no detections.</p>
+      <p><a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list and manifest</a> · <a download href="assets/benchmark/pack-br05-2d.py">PNG-to-ZIP converter</a></p>
+      <pre><code>python -m pip install numpy pillow pycocotools
+python pack-br05-2d.py br05-frames.json path/to/masks submission.zip</code></pre>
+      <p>The converter writes the required <code>manifest.json</code> and <code>predictions.jsonl</code>. You can also create the ZIP directly with compressed COCO RLE from your own pipeline.</p>
+    </section>
+    <section aria-labelledby="prepare-3d-title">
+      <h3 id="prepare-3d-title">3D · Surface predictions</h3>
+      <p>Project your predictions onto the original BR-05 mesh. In Labell3D, select the completed 3D prediction run and use <strong>Export benchmark submission</strong>. The resulting ZIP is ready to upload.</p>
+      <p>For a custom pipeline, use the mesh and face grid specified by the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 3D grid and manifest</a>. Package the exact manifest and <code>surface_cells.npz</code>, preserving one group per predicted damage instance.</p>
+      <p><a href="assets/benchmark/submission-format.md">ZIP format and mesh-cell specification</a></p>
+    </section>
+  </div>
+</details>
 <p id="benchmark-preview-sample" hidden><a href="/__preview/sample/2d-test.zip">Download paper test ZIP</a> <span class="board-note">Archived predictions for the selected BR-05 test.</span></p>
 <form id="benchmark-form" class="benchmark-form" hidden>
 <div class="benchmark-field"><label for="benchmark-track">Track</label><select id="benchmark-track"></select></div>
 <label for="benchmark-file">Submission ZIP <input id="benchmark-file" type="file" accept=".zip,application/zip" required></label>
+<label for="benchmark-run-label"><span>Run label <small>(optional)</small></span><input id="benchmark-run-label" type="text" maxlength="80" autocomplete="off"></label>
 <label id="benchmark-code-field" for="benchmark-code" hidden>Access code <input id="benchmark-code" type="password" autocomplete="off"></label>
 <button class="dialog-done" type="submit">Score submission</button>
 </form>
@@ -234,7 +254,18 @@
 </details>
 
 <section class="dataset-section" id="dataset" aria-labelledby="dataset-title"><div class="section-wrap"><div class="section-heading light"><h2 id="dataset-title">Full UAS-based bridge inspection dataset</h2><p>Registered, full-bridge UAS captures cover five reinforced-concrete canal bridges. They let researchers evaluate automated damage segmentation on real inspection imagery, including background views where false positives can occur.</p></div>
-<div class="capture-layout"><figure class="capture-video" id="capture-video"><video controls playsinline preload="none" poster="assets/bridge-03.jpg" aria-label="Accelerated BR-03 inspection image sequence, without narration"><source src="assets/br03-capture.mp4" type="video/mp4">Your browser does not support this video. <a href="assets/br03-capture.mp4">Download the BR-03 image sequence.</a></video><figcaption><span>BR-03 / Capture sequence</span><span>Accelerated inspection imagery · no narration</span></figcaption></figure><div class="capture-aside"><figure><div class="bridge-reconstruction-crop"><img src="assets/bridge-reconstruction.jpg" width="1500" height="790" alt="Textured bridge reconstruction surrounded by calibrated camera positions" loading="lazy"></div><figcaption>Images are registered to a common 3D scene.</figcaption></figure></div></div>
+<div class="capture-layout"><figure class="capture-video" id="capture-video"><video controls playsinline preload="none" poster="assets/bridge-03.jpg" aria-label="Accelerated BR-03 inspection image sequence, without narration"><source src="assets/br03-capture.mp4" type="video/mp4">Your browser does not support this video. <a href="assets/br03-capture.mp4">Download the BR-03 image sequence.</a></video><figcaption><span>BR-03 / Capture sequence</span><span>Accelerated inspection imagery · no narration</span></figcaption></figure><div class="capture-aside"><figure><div class="bridge-reconstruction-crop"><img src="assets/bridge-reconstruction.jpg" width="1500" height="790" alt="Textured bridge reconstruction surrounded by calibrated camera positions" loading="lazy"></div><figcaption>Images are registered to a common 3D scene.</figcaption></figure>
+<section class="damage-targets" aria-labelledby="damage-targets-title">
+<h3 id="damage-targets-title">Exposed rebar targets</h3>
+<p>All examples show the same annotated class across different damage shapes and viewpoints.</p>
+<div class="damage-target-grid">
+<figure><img src="assets/damage-targets/short-segment.png" width="455" height="205" alt="A short exposed reinforcing bar outlined on a concrete surface" loading="lazy"><figcaption>Short exposed segment</figcaption></figure>
+<figure><img src="assets/damage-targets/protruding-bar.png" width="443" height="241" alt="A bent reinforcing bar protruding from broken concrete" loading="lazy"><figcaption>Protruding bent bar</figcaption></figure>
+<figure><img src="assets/damage-targets/beam-edge.png" width="453" height="205" alt="Long reinforcement exposure along a concrete beam edge" loading="lazy"><figcaption>Exposure along an edge</figcaption></figure>
+<figure><img src="assets/damage-targets/spalled-patch.png" width="445" height="230" alt="Multiple exposed bars in an area of spalled concrete" loading="lazy"><figcaption>Bars in a spalled patch</figcaption></figure>
+</div>
+</section>
+</div></div>
 <div class="bridge-grid" aria-label="The five bridges and their data splits">
 <figure><img src="assets/bridge-01.jpg" width="1800" height="1349" alt="UAS view of bridge BR-01" loading="lazy"><figcaption><span><b>BR-01</b><strong>7,469</strong> images</span><small>Train + validation</small></figcaption></figure>
 <figure><img src="assets/bridge-02.jpg" width="1800" height="1349" alt="UAS view of bridge BR-02" loading="lazy"><figcaption><span><b>BR-02</b><strong>4,353</strong> images</span><small>Train + validation</small></figcaption></figure>
