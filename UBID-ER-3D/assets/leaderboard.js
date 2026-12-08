@@ -51,6 +51,12 @@
   const authStatus = get("leaderboard-auth-status");
   const minePanel = get("leaderboard-mine");
   const adminPanel = get("leaderboard-admin");
+  const workbookPanel = get("leaderboard-workbook");
+  const workbookForm = get("leaderboard-workbook-form");
+  const workbookFile = get("leaderboard-workbook-file");
+  const workbookStatus = get("leaderboard-workbook-status");
+  const downloadWorkbook = get("leaderboard-workbook-download");
+  const workbookMime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   const banForm = get("leaderboard-ban-form");
   const banAccount = get("leaderboard-ban-account");
   const moderation = get("moderation");
@@ -94,15 +100,16 @@
 
   async function api(path, {body, authenticated = false} = {}) {
     const headers = {};
+    const requestSession = authenticated && session;
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (authenticated && session) headers.Authorization = `Bearer ${session}`;
+    if (requestSession) headers.Authorization = `Bearer ${requestSession}`;
     const response = await fetch(`${endpoint}/api/v1${path}`, {
       method: body === undefined ? "GET" : "POST", headers,
       body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30000)
     });
     const data = await response.json().catch(() => ({}));
     if (response.ok) return data;
-    if (response.status === 401 && authenticated) setAccount();
+    if (response.status === 401 && requestSession && requestSession === session) setAccount();
     const fallback = response.status === 422 ? "Check the form fields and try again." : "The leaderboard request failed. Try again.";
     throw new Error(typeof data.detail === "string" ? data.detail : fallback);
   }
@@ -118,9 +125,12 @@
     get("leaderboard-account").textContent = account ? `Signed in as ${account.login}` : "";
     minePanel.hidden = !account;
     adminPanel.hidden = !account?.is_admin;
+    workbookPanel.hidden = !account?.is_admin || !config?.moderator_workbook_supported;
     get("benchmark-manage").hidden = !account;
     if (!account?.is_admin) {
       adminEntries.clear();
+      workbookForm.reset();
+      workbookStatus.textContent = "";
       if (editDialog.open) editDialog.close();
     }
     if (!account) {
@@ -267,24 +277,22 @@
   }
 
   function compareTracks() {
-    const byModel = new Map();
+    const groups = new Map();
     for (const [index, track] of [...paperBaselines.keys()].entries()) {
       for (const entry of trackRows(track)) {
-        const {metadata} = entry;
-        const name = [metadata.display_name, metadata.affiliation, metadata.model_name, metadata.model_version];
-        const key = entry.paper ? "paper" : entry.pair_id ? `pair-${entry.pair_id}` :
-          JSON.stringify(name.map(value => (value ?? "").trim().toLowerCase()));
-        if (!byModel.has(key)) byModel.set(key, [[], []]);
-        byModel.get(key)[index].push(entry);
+        const key = entry.paper ? "paper" : entry.pair_id ? `pair-${entry.pair_id}` : `standalone-${index}-${entry.id}`;
+        if (!groups.has(key)) groups.set(key, [[], []]);
+        groups.get(key)[index].push(entry);
       }
     }
     const comparisons = [];
-    for (const [left, right] of byModel.values()) {
+    for (const [key, [left, right]] of groups) {
       const pairs = left.length <= 1 && right.length <= 1 ? [[left[0], right[0]]] :
         [...left.map(entry => [entry, undefined]), ...right.map(entry => [undefined, entry])];
       for (const pair of pairs) {
         const entry = pair[0] || pair[1];
-        comparisons.push({id: entry.pair_id ? `pair-${entry.pair_id}` : entry.id, entries: pair, name: entry.metadata.model_name,
+        const id = pairs.length === 1 ? key : `standalone-${pair[0] ? 0 : 1}-${entry.id}`;
+        comparisons.push({id, entries: pair, name: entry.metadata.model_name,
           submitter: entry.metadata.display_name, rank: entry.paper ? 0 : Math.min(...pair.filter(Boolean).map(row => row.rank))});
       }
     }
@@ -518,9 +526,64 @@
       }
     });
   }
-  get("leaderboard-signout").addEventListener("click", () => {
+  get("leaderboard-signout").addEventListener("click", async () => {
+    if (!session) return;
+    const revocation = api("/auth/logout", {body: {}, authenticated: true});
     setAccount();
-    authStatus.textContent = "Signed out.";
+    authStatus.textContent = "Signing out…";
+    try {
+      await revocation;
+      if (!session) authStatus.textContent = "Signed out.";
+    } catch {
+      if (!session) authStatus.textContent = "Signed out on this device. The server could not confirm session revocation.";
+    }
+  });
+
+  async function transferWorkbook(file) {
+    if (!session || workbookPanel.hidden) return;
+    const requestSession = session;
+    const apply = workbookForm.querySelector("[type=submit]");
+    downloadWorkbook.disabled = apply.disabled = workbookFile.disabled = true;
+    workbookStatus.textContent = file ? "Applying workbook changes…" : "Preparing workbook…";
+    try {
+      const headers = {Authorization: `Bearer ${requestSession}`};
+      if (file) headers["Content-Type"] = workbookMime;
+      const response = await fetch(`${endpoint}/api/v1/admin/workbook`, {
+        method: file ? "POST" : "GET", body: file, headers, cache: "no-store", signal: AbortSignal.timeout(60000)
+      });
+      if (requestSession !== session) return;
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(typeof data.detail === "string" ? data.detail : "The workbook request failed. Try again.");
+      }
+      if (file) {
+        const {updated, deleted} = await response.json();
+        if (requestSession !== session) return;
+        workbookForm.reset();
+        workbookStatus.textContent = `${updated} updated · ${deleted} deleted`;
+        await Promise.all([refreshAdmin(), refreshPublic()]);
+      } else {
+        const blob = await response.blob();
+        if (requestSession !== session) return;
+        const url = URL.createObjectURL(blob);
+        const link = node("a");
+        link.href = url;
+        link.download = "UBID-ER-3D-submissions.xlsx";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        workbookStatus.textContent = "Workbook downloaded.";
+      }
+    } catch (error) {
+      if (requestSession === session) workbookStatus.textContent = error.message;
+    } finally {
+      downloadWorkbook.disabled = apply.disabled = workbookFile.disabled = false;
+    }
+  }
+
+  downloadWorkbook.addEventListener("click", () => { void transferWorkbook(); });
+  workbookForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (workbookFile.files.length) void transferWorkbook(workbookFile.files[0]);
   });
 
   publishForm.addEventListener("submit", async (event) => {
@@ -544,6 +607,7 @@
         link.href = "#leaderboard";
         const message = paired ? "Both scores were published on one row. " : "Score published. ";
         publishStatus.replaceChildren(document.createTextNode(message), link);
+        document.dispatchEvent(new Event("benchmark:published"));
       }
       await refreshPublic();
       if (minePanel.open) void refreshMine();

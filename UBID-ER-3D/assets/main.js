@@ -90,6 +90,23 @@
     }
   });
 
+  if (config.aggregateTraffic && config.benchmarkApi && location.protocol !== "file:") {
+    const endpoint = config.benchmarkApi.replace(/\/+$/, "");
+    const events = new Set(["dataset_click", "labell3d_click", "benchmark_zip_click"]);
+    const count = event => {
+      void fetch(`${endpoint}/api/v1/traffic/${event}`, {
+        method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true
+      }).catch(() => {});
+    };
+    count("page_view");
+    for (const link of all("a[data-traffic]")) {
+      const event = link.dataset.traffic;
+      if (!events.has(event)) continue;
+      link.addEventListener("click", () => count(event));
+      link.addEventListener("auxclick", interaction => { if (interaction.button === 1) count(event); });
+    }
+  }
+
   const tileDialog = one("#tile-dialog");
   const tileImage = one("#tile-dialog-image");
   all("[data-tile-zoom]").forEach(button => button.addEventListener("click", () => {

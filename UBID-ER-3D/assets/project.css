@@ -94,8 +94,8 @@
 .benchmark-preparation-steps { margin: .9rem 0 0; padding-inline-start: 1.5rem; font-size: .9rem; }
 .benchmark-preparation-steps > li::marker { color: var(--ku-blue); font-weight: 700; }
 .benchmark-preparation-steps > li + li { margin-top: 1rem; }
-.benchmark-confidence { margin-top: .65rem; padding: .6rem .7rem; border-inline-start: 2px solid var(--ku-line); }
 #benchmark-preview-sample a { margin-inline-start: .65rem; white-space: nowrap; }
+#benchmark-upload-retention { flex-basis: 100%; margin: 0; }
 .benchmark-upload { flex: 1 0 100%; min-width: 0; }
 .benchmark-dropzone {
   display: grid;
@@ -144,6 +144,25 @@
 .benchmark-upload-files small { display: block; color: var(--muted); }
 .benchmark-upload-files .benchmark-file-error { color: #962e2e; }
 .benchmark-form:not([aria-busy]) button:disabled { cursor: default; }
+.benchmark-submit { position: relative; }
+.benchmark-capacity {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  bottom: calc(100% + .35rem);
+  display: none;
+  width: max-content;
+  max-width: 100%;
+  padding: .45rem .65rem;
+  border-radius: 6px;
+  background: var(--ku-blue);
+  color: white;
+  font-size: .85rem;
+}
+.benchmark-submit:is(:hover, :focus-within) .benchmark-capacity:not([hidden]) { display: block; }
+#benchmark-continuation { width: min(100%, 19rem); }
+.benchmark-continuation-code { margin-block: .8rem; font-size: .9rem; }
+.benchmark-continuation-code code { overflow-wrap: anywhere; user-select: all; }
 #benchmark-result { margin-block: 1rem; }
 .benchmark-score-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .8rem; margin-block: .8rem; }
 .benchmark-score-card { min-width: 0; padding: .85rem; border: 1px solid var(--ku-line); border-radius: 8px; }

@@ -4,9 +4,10 @@
 window.PROJECT_PAGE = {
   draft: false,
   benchmarkApi: "https://ubid-br05-scorer-318169474132.europe-west1.run.app",
+  aggregateTraffic: true,
   resources: {
     paper: { url: "ETB_UBID-ER-3D_WACV2027.pdf" },
-    code: { url: "https://github.com/ErToBar2/Labell3D_v0.9.5" },
+    code: { url: "https://github.com/ErToBar2/Labell3D_v0.9.5/tree/v0.9.5-br05.3" },
     dataset: { url: "https://doi.org/10.48804/V7O2ED" },
     supplement: { url: "" }
   }

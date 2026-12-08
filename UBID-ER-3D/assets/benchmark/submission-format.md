@@ -1,10 +1,10 @@
 # UBID-ER-3D benchmark submission formats
 
-## Combined BR-05 submission
+## Submit either track or both
 
-Submit one ZIP with `br05-2d.zip` and `br05-3d.zip` at its root. Each inner ZIP follows the corresponding single-track format below. Use predictions from the same model run for both tracks. Labell3D’s `benchmark-project` exports all three ZIPs. Use `benchmark-bundle` to combine two already exported ZIPs, or add `--3d-zip` to the PNG-to-ZIP converter along with the path to your existing 3D ZIP.
+Upload either track, select the two separate ZIPs together, or use the first upload’s code with the second ZIP within 24 hours and before publishing. Use predictions from the same model run for both tracks. A paired submission appears on one leaderboard row when published.
 
-Upload the combined ZIP through the usual form. Review both scores and publish them on one leaderboard row. If the combined ZIP exceeds the upload limit, drop both single-track ZIPs in the same submission.
+The legacy combined format is a ZIP containing `br05-2d.zip` and `br05-3d.zip` at its root. Each inner ZIP follows the corresponding single-track format below.
 
 ## BR-05 3D projections
 
@@ -12,7 +12,7 @@ Submit one ZIP with exactly two files at its root.
 
 | File | Contents |
 | --- | --- |
-| `manifest.json` | The exact protocol manifest from the downloaded `br05-3d-grid.zip`. It identifies the benchmark, original mesh, reference, and per-face grid. |
+| `manifest.json` | The protocol manifest from `br05-3d-grid.zip`. It identifies the benchmark, original mesh, reference, and per-face grid. Labell3D exports can also record the applied mask cleanup and surface consensus in `projection_filters`. |
 | `surface_cells.npz` | A NumPy archive with two numeric one-dimensional arrays named `cells` and `proposal_offsets`. |
 
 Use the original BR-05 triangle mesh identified by the manifest's
@@ -86,8 +86,8 @@ per ZIP. The scorer accepts up to 24 million cell rows and 20,000 groups.
 
 ## 2D validation and test
 
-Run BR-05 test inference on the original photographs in `BR-05/1_images`.
-For tile-based inference, stitch the outputs onto each photograph's native grid.
+Supply binary predictions for the original BR-05 photographs in `BR-05/1_images`.
+Stitch tiled outputs onto each photograph's native grid.
 
 Use a ZIP with exactly `manifest.json` and UTF-8 `predictions.jsonl` at its
 root. Download the frame manifest from the project page for the selected
