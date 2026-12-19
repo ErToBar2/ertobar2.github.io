@@ -7,6 +7,7 @@ window.PROJECT_PAGE = {
   aggregateTraffic: true,
   resources: {
     paper: { url: "ETB_UBID-ER-3D_WACV2027.pdf" },
+    video: { url: "https://youtu.be/QB0ijfZe1L8" },
     code: { url: "https://github.com/ErToBar2/Labell3D_v0.9.5/tree/v0.9.5-br05.3" },
     dataset: { url: "https://doi.org/10.48804/V7O2ED" },
     supplement: { url: "" }
