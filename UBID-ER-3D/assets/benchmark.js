@@ -133,8 +133,12 @@
           if (!line) continue;
           const event = JSON.parse(line);
           if (event.type === "progress") {
-            if (event.track === "3d") show("Scoring 3D surfaces…");
-            else if (Number.isInteger(event.completed) && event.total > 0) {
+            if (event.track === "3d") {
+              if (Number.isInteger(event.completed) && event.total > 0) {
+                const fraction = event.completed / event.total;
+                show("Scoring 3D surfaces · " + Math.floor(100 * fraction) + "%", fraction);
+              } else show("Scoring 3D surfaces…");
+            } else if (Number.isInteger(event.completed) && event.total > 0) {
               const fraction = event.completed / event.total;
               show("Scoring 2D · " + Math.floor(100 * fraction) + "% · " +
                 event.completed.toLocaleString("en") + " of " + event.total.toLocaleString("en") + " frames", fraction);
@@ -390,6 +394,18 @@
         document.dispatchEvent(new CustomEvent("benchmark:scoring", {detail: runLabelInput.value.trim()}));
         renderUploads();
         try {
+          // A cached service may still accept only the original cell arrays.
+          // Check both files before spending a paired upload on an unsupported ZIP.
+          if (!benchmark.surface_runs_supported) {
+            const marker = "ubid-er-3d.surface-runs.v1";
+            for (const {file} of uploads) {
+              if (await file.slice(-marker.length).text() === marker) {
+                updateResults();
+                status.textContent = "The scorer is awaiting support for compact 3D ZIPs. Keep this ZIP and retry after the update. No files were uploaded.";
+                return;
+              }
+            }
+          }
           for (const [index, upload] of uploads.entries()) {
             if (upload.scores) continue;
             if (uploads.some(other => other.scores?.length === 2)) {

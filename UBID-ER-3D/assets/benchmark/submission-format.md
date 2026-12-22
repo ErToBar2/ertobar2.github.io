@@ -13,7 +13,7 @@ Submit one ZIP with exactly two files at its root.
 | File | Contents |
 | --- | --- |
 | `manifest.json` | The protocol manifest from `br05-3d-grid.zip`. It identifies the benchmark, original mesh, reference, and per-face grid. Labell3D exports can also record the applied mask cleanup and surface consensus in `projection_filters`. |
-| `surface_cells.npz` | A NumPy archive with two numeric one-dimensional arrays named `cells` and `proposal_offsets`. |
+| `surface_cells.npz` | A NumPy archive with numeric `cells` and `proposal_offsets` arrays or the compact surface runs described below. |
 
 Use the original BR-05 triangle mesh identified by the manifest's
 `mesh_sha256`. Use its original vertex order for each triangle and its
@@ -82,7 +82,28 @@ to package an existing NPZ. In Labell3D, select a completed 3D prediction
 run and use **Export benchmark submission**. Run
 `labell3d benchmark-score --submission submission.zip --reference reference.zip`
 to verify compatibility. The current Cloud Run target accepts up to 32 MiB
-per ZIP. The scorer accepts up to 24 million cell rows and 20,000 groups.
+per ZIP and up to 20,000 groups. The original format accepts up to 24 million cell rows.
+
+### Compact surface runs
+
+When the standard arrays would exceed the row or upload limit, the benchmark
+exporter stores consecutive cells as runs. The outer filenames, manifest,
+group order and grid stay the same. Sort custom groups by
+`(face_id, u, v, orientation)` before compact export. Use a scorer that
+advertises `surface_runs_supported` for compact ZIPs.
+
+Within a face, the linear cell index is `u * (2*n - u) + 2*v + orientation`.
+A run stores a length and the gap from the previous exclusive end. The
+previous end resets to zero at each new group or face. The compact NPZ has
+five one-dimensional arrays. Each run has one `face_id` (little-endian
+uint32) and one `resolution` (little-endian uint16). For each of `gap_bytes`
+and `length_bytes`, store four uint8 planes in order from least to most
+significant byte. Decode with
+`a.reshape(4, -1).T.copy().reshape(-1).view("<u4")` for nonempty arrays.
+The uint64 `proposal_offsets` count runs. Each run has positive length,
+lies within one face and belongs to one group. The scorer accepts up to
+24 million runs and 4,294,967,295 represented cells. It evaluates the
+original cells and their group memberships without downsampling.
 
 ## 2D validation and test
 
