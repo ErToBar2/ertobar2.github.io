@@ -48,6 +48,15 @@
   const publishOffer = get("benchmark-publish-offer");
   const publishForm = get("benchmark-publish-form");
   const publishStatus = get("benchmark-publish-status");
+  const publishConsent = publishForm.elements.consent;
+  const publishButton = publishForm.querySelector("[type=submit]");
+  const publishCancel = get("benchmark-publish-cancel");
+  const modelInput = publishForm.elements.model_name;
+  const detailFields = [...publishForm.querySelectorAll(".board-fields [name]")];
+  let modelEdited = false;
+  let drafting = false;
+  let publishing = false;
+  modelInput.addEventListener("input", () => { modelEdited = true; });
   const authStatus = get("leaderboard-auth-status");
   const minePanel = get("leaderboard-mine");
   const adminPanel = get("leaderboard-admin");
@@ -69,7 +78,7 @@
   editForm.prepend(editFields);
   const adminEntries = new Map();
   let editingId;
-  if (preview) get("benchmark-publish-note").textContent = "The local leaderboard displays the scores and the details you enter below.";
+  if (preview) get("benchmark-publish-note").textContent = "You can fill this in while your ZIP is scored. Publishing here only updates the local preview.";
 
   let config;
   const tracks = new Map(paperBaselines);
@@ -148,28 +157,40 @@
   }
 
   function updatePublicationForm() {
-    publishForm.hidden = !account || !pendingScores;
+    const ready = Boolean(account && pendingScores);
+    publishForm.hidden = !drafting;
     get("benchmark-publish-signin").hidden = Boolean(account) || !pendingScores;
+    publishConsent.closest("label").hidden = publishButton.hidden = !ready;
+    publishConsent.disabled = publishButton.disabled = !ready || publishing;
+    publishCancel.hidden = !pendingScores;
+    publishCancel.disabled = publishing;
+    if (!ready) publishConsent.checked = false;
+    publishOffer.hidden = !pendingScores || !publication.hidden;
+    publishOffer.setAttribute("aria-expanded", String(!publication.hidden));
   }
 
-  function togglePublication(open) {
-    publication.hidden = !open;
-    publishOffer.setAttribute("aria-expanded", String(open));
-    if (open) get("benchmark-publication-title").focus({preventScroll: true});
+  function showDraft(label) {
+    drafting = true;
+    publication.hidden = false;
+    if (!modelEdited && label) modelInput.value = label;
+    updatePublicationForm();
+  }
+
+  function clearDraft() {
+    publishForm.reset();
+    drafting = modelEdited = false;
+    updatePublicationForm();
   }
 
   function showPublishOffer(scores = []) {
-    pendingScores = scores.length && scores.every(item => item.receipt) ? scores : undefined;
-    publishOffer.hidden = !pendingScores;
-    publishForm.reset();
+    const valid = scores.length && scores.every(item => item.receipt);
+    if (!valid || scores.some((item, index) => item.receipt !== pendingScores?.[index]?.receipt)
+        || scores.length !== pendingScores?.length) publishConsent.checked = false;
+    pendingScores = valid ? scores : undefined;
     publishStatus.textContent = "";
-    togglePublication(false);
-    if (pendingScores) {
-      const {report} = pendingScores[0];
-      if (report.run_label) publishForm.elements.model_name.value = report.run_label;
-      get("benchmark-publish-summary").textContent = pendingScores.map(({report}) =>
-        `${report.track === "3d" ? "3D" : "2D"} Dice ${percentage.format(report.dice)}`).join(" · ");
-    }
+    get("benchmark-publish-summary").textContent = pendingScores?.map(({report}) =>
+      `${report.track === "3d" ? "3D" : "2D"} Dice ${percentage.format(report.dice)}`).join(" · ") || "";
+    if (!drafting) publication.hidden = true;
     updatePublicationForm();
   }
 
@@ -182,7 +203,9 @@
     const verifier = hexRandom();
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    sessionStorage.setItem(oauthKey, JSON.stringify({state, verifier, intent, scores: pendingScores, started: Date.now()}));
+    // Only carry editable fields across the one-time redirect. Consent is never restored.
+    const draft = drafting && pendingScores ? Object.fromEntries(detailFields.map(field => [field.name, field.value])) : undefined;
+    sessionStorage.setItem(oauthKey, JSON.stringify({state, verifier, intent, scores: pendingScores, draft, started: Date.now()}));
     const url = new URL(preview ? "/__preview/authorize" : "https://github.com/login/oauth/authorize", location.origin);
     url.search = new URLSearchParams({client_id: config.github_client_id, redirect_uri: config.github_callback_url,
       scope: "user:email", state, code_challenge: challenge, code_challenge_method: "S256"});
@@ -207,7 +230,15 @@
     if (scores.length && scores.every(({report}) => tracks.has(report.track))) {
       document.dispatchEvent(new CustomEvent("benchmark:restore-score", {detail: scores.map(({report}) => report)}));
       showPublishOffer(scores);
-      if (login.intent === "publish") togglePublication(true);
+      if (login.intent === "publish" || login.draft) {
+        showDraft(scores[0].report.run_label);
+        if (login.draft) {
+          for (const field of detailFields) {
+            if (typeof login.draft[field.name] === "string") field.value = login.draft[field.name];
+          }
+          modelEdited = true;
+        }
+      }
     }
     location.hash = login.intent === "publish" ? "benchmark-publication" : "moderation";
     if (returnedError) throw new Error("GitHub sign-in was cancelled. You can try again.");
@@ -505,12 +536,20 @@
 
   render();
 
+  document.addEventListener("benchmark:scoring", ({detail}) => {
+    if (!config) return;
+    showPublishOffer();
+    showDraft(detail);
+  });
   document.addEventListener("benchmark:scored", ({detail}) => showPublishOffer(detail));
   document.addEventListener("benchmark:cleared", () => showPublishOffer());
-  publishOffer.addEventListener("click", () => togglePublication(publication.hidden));
-  get("benchmark-publish-cancel").addEventListener("click", () => {
-    publishForm.reset();
-    togglePublication(false);
+  publishOffer.addEventListener("click", () => {
+    showDraft(pendingScores?.[0].report.run_label);
+    modelInput.focus();
+  });
+  publishCancel.addEventListener("click", () => {
+    publication.hidden = true;
+    clearDraft();
     publishOffer.focus();
   });
   for (const button of document.querySelectorAll("[data-board-signin]")) {
@@ -588,21 +627,20 @@
 
   publishForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!pendingScores || !account) return;
+    if (!pendingScores || !account || publishing || !publishConsent.checked) return;
     const scores = pendingScores;
     const paired = scores.length === 2;
     const receipts = paired ? {receipts: scores.map(item => item.receipt)} : {receipt: scores[0].receipt};
     const consent = new FormData(publishForm).get("consent");
     const metadata = formMetadata(publishForm);
-    const submit = publishForm.querySelector("[type=submit]");
-    submit.disabled = true;
+    publishing = true;
+    updatePublicationForm();
     publishStatus.textContent = paired ? "Publishing both scores…" : "Publishing your score…";
     try {
       await api("/leaderboard", {body: {...receipts, metadata, consent: consent === "on"}, authenticated: true});
       if (pendingScores === scores) {
         pendingScores = undefined;
-        publishOffer.hidden = true;
-        updatePublicationForm();
+        clearDraft();
         const link = node("a", "View leaderboard");
         link.href = "#leaderboard";
         const message = paired ? "Both scores were published on one row. " : "Score published. ";
@@ -615,7 +653,8 @@
     } catch (error) {
       publishStatus.textContent = error.message;
     } finally {
-      submit.disabled = false;
+      publishing = false;
+      updatePublicationForm();
     }
   });
 

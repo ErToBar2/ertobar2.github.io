@@ -1,4 +1,26 @@
 (() => {
+  for (const block of document.querySelectorAll(".benchmark-command")) {
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "board-button";
+    copy.textContent = "Copy";
+    copy.addEventListener("click", async () => {
+      const code = block.querySelector("code");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copy.textContent = "Copied";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        copy.textContent = "Press Ctrl+C";
+      }
+      setTimeout(() => { copy.textContent = "Copy"; }, 2000);
+    });
+    block.append(copy);
+  }
+
   const configured = window.PROJECT_PAGE?.benchmarkApi;
   if (!configured) {
     if (location.protocol !== "file:" && !["localhost","127.0.0.1","[::1]"].includes(location.hostname)) {
@@ -18,6 +40,7 @@
   const nextCode = document.getElementById("benchmark-next-code");
   const status = document.getElementById("benchmark-status");
   const progress = document.getElementById("benchmark-progress");
+  const elapsed = document.getElementById("benchmark-elapsed");
   const result = document.getElementById("benchmark-result");
   const scoreCards = document.getElementById("benchmark-score-cards");
   const scoreTemplate = document.getElementById("benchmark-score-template");
@@ -80,24 +103,74 @@
     result.hidden = reports.length === 0;
   }
 
-  function scoreZip(headers, file, description) {
-    status.textContent = `Uploading ${description}…`;
-    progress.value = 0;
+  function scoreZip(headers, file, description, streaming) {
+    const show = (message, fraction) => {
+      status.textContent = description + " · " + message;
+      if (fraction === undefined) progress.removeAttribute("value");
+      else progress.value = fraction;
+    };
+    show("Uploading 0%", 0);
     return new Promise((resolve, reject) => {
       const request = new XMLHttpRequest();
       request.upload.addEventListener("progress", event => {
-        if (event.lengthComputable) progress.value = event.loaded / event.total;
+        if (!event.lengthComputable || !event.total) return;
+        const fraction = event.loaded / event.total;
+        show("Uploading " + Math.floor(100 * fraction) + "%", fraction);
       });
-      request.upload.addEventListener("load", () => {
-        status.textContent = `Scoring ${description}…`;
-        progress.removeAttribute("value");
-      });
-      request.addEventListener("load", () => resolve(request));
+      request.upload.addEventListener("load", () => show("Uploaded 100% · Scoring…"));
+
+      // Read only complete lines. One network chunk can split a line or contain several.
+      let offset = 0;
+      let terminal;
+      const isStream = () => request.getResponseHeader("Content-Type")?.startsWith("application/x-ndjson");
+      const readEvents = () => {
+        if (!isStream()) return;
+        const text = request.responseText;
+        let end;
+        while ((end = text.indexOf("\n", offset)) !== -1) {
+          const line = text.slice(offset, end).trim();
+          offset = end + 1;
+          if (!line) continue;
+          const event = JSON.parse(line);
+          if (event.type === "progress") {
+            if (event.track === "3d") show("Scoring 3D surfaces…");
+            else if (Number.isInteger(event.completed) && event.total > 0) {
+              const fraction = event.completed / event.total;
+              show("Scoring 2D · " + Math.floor(100 * fraction) + "% · " +
+                event.completed.toLocaleString("en") + " of " + event.total.toLocaleString("en") + " frames", fraction);
+            }
+          } else if (event.type === "result" || event.type === "error") {
+            terminal = event;
+          }
+        }
+      };
       const interrupted = () => reject(new Error("The connection was interrupted. Try scoring this ZIP again."));
+      request.addEventListener("progress", () => {
+        try { readEvents(); } catch { request.abort(); }
+      });
+      request.addEventListener("load", () => {
+        try {
+          if (isStream()) {
+            readEvents();
+            if (terminal?.type === "result") resolve(terminal);
+            else if (terminal?.type === "error") reject(new Error(terminal.detail));
+            else interrupted();
+            return;
+          }
+          // Earlier scorers and errors before the stream opens use ordinary JSON.
+          const report = JSON.parse(request.responseText);
+          if (request.status < 200 || request.status >= 300) {
+            reject(new Error(typeof report.detail === "string" ? report.detail : "Scoring failed. Try again."));
+            return;
+          }
+          resolve({report, receipt: request.getResponseHeader("X-Benchmark-Publication-Receipt"),
+            upload_code: request.getResponseHeader("X-Benchmark-Upload-Code")});
+        } catch { interrupted(); }
+      });
       request.addEventListener("error", interrupted);
       request.addEventListener("abort", interrupted);
-      request.open("POST", `${endpoint}/api/v1/score?track=auto`);
-      request.responseType = "json";
+      request.open("POST", endpoint + "/api/v1/score?track=auto");
+      if (streaming) request.setRequestHeader("Accept", "application/x-ndjson");
       for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
       request.send(file);
     });
@@ -188,6 +261,7 @@
 
       let uploads = [];
       let busy = false;
+      let activeUpload;
 
       function renderUploads() {
         fileList.hidden = uploads.length === 0;
@@ -198,7 +272,8 @@
           const item = document.createElement("li");
           const info = element("div");
           const scoredTracks = upload.scores?.map(({report}) => trackName(report.track)).join(" and ");
-          const message = element("small", upload.error || (scoredTracks ? `${scoredTracks} scored` : "Ready to score"));
+          const state = upload === activeUpload ? "In progress" : busy ? "Waiting" : "Ready to score";
+          const message = element("small", upload.error || (scoredTracks ? `${scoredTracks} scored` : state));
           if (upload.error) message.className = "benchmark-file-error";
           info.append(element("strong", upload.file.name), message);
           const remove = element("button", "Remove");
@@ -304,7 +379,15 @@
         busy = true;
         fileInput.disabled = codeInput.disabled = runLabelInput.disabled = continuation.disabled = true;
         form.setAttribute("aria-busy", "true");
-        progress.hidden = false;
+        progress.hidden = elapsed.hidden = false;
+        const startedAt = performance.now();
+        const tick = () => {
+          const seconds = Math.floor((performance.now() - startedAt) / 1000);
+          elapsed.textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") + " elapsed";
+        };
+        tick();
+        const timer = setInterval(tick, 1000);
+        document.dispatchEvent(new CustomEvent("benchmark:scoring", {detail: runLabelInput.value.trim()}));
         renderUploads();
         try {
           for (const [index, upload] of uploads.entries()) {
@@ -314,16 +397,18 @@
               continue;
             }
             upload.error = "";
-            const description = uploads.length === 2 ? `ZIP ${index + 1} of 2` : "your ZIP";
+            activeUpload = upload;
+            renderUploads();
+            const description = uploads.length === 2 ? `ZIP ${index + 1} of 2` : "ZIP";
             const first = uploads.find(other => other.continuationCode);
             const uploadCode = enteredCode || first?.continuationCode;
             try {
               const requestHeaders = uploadCode ? {...headers, "X-Benchmark-Upload-Code": uploadCode} : headers;
-              const response = await scoreZip(requestHeaders, upload.file, description);
-              const payload = response.response || {};
+              const response = await scoreZip(requestHeaders, upload.file, description, benchmark.scoring_progress_supported);
+              const payload = response.report || {};
               const isPair = payload.report_schema === "ubid-er-3d.paired-score-report.v1";
               const reports = isPair ? payload.reports : [payload];
-              if (response.status < 200 || response.status >= 300 || !Array.isArray(reports) ||
+              if (!Array.isArray(reports) ||
                   reports.length !== (isPair ? 2 : 1) || reports.some(report => !tracks.has(report?.track)) ||
                   new Set(reports.map(report => report.track)).size !== reports.length || (uploadCode && !isPair)) {
                 throw new Error(typeof payload.detail === "string" ? payload.detail : "Scoring failed. Try again.");
@@ -333,7 +418,7 @@
               if (duplicate) {
                 throw new Error(`Both selected ZIPs contain ${trackName(duplicate.track)} predictions. Use the combined ZIP by itself or add one ZIP per track.`);
               }
-              const receiptHeader = response.getResponseHeader("X-Benchmark-Publication-Receipt");
+              const receiptHeader = response.receipt;
               const receipts = receiptHeader?.split(",").map(receipt => receipt.trim()) || [];
               const scored = reports.map((report, index) => ({report, receipt: receipts[index] || null}));
               if (first && isPair) {
@@ -343,13 +428,14 @@
                 upload.scores = scored.filter(item => item.report.track !== firstTrack);
               } else {
                 upload.scores = scored;
-                const newCode = response.getResponseHeader("X-Benchmark-Upload-Code");
+                const newCode = response.upload_code;
                 if (continuationEnabled && !isPair && /^[0-9a-f]{32}$/.test(newCode)) upload.continuationCode = newCode;
               }
               if (enteredCode) continuation.value = "";
             } catch (error) {
               upload.error = error.message || "Scoring failed. Try again.";
             }
+            activeUpload = undefined;
             renderUploads();
           }
           updateResults();
@@ -357,7 +443,9 @@
             ? "Scoring complete." : "Check the message beneath each ZIP. Replace or retry any ZIP that could not be scored.";
         } finally {
           busy = false;
-          progress.hidden = true;
+          clearInterval(timer);
+          activeUpload = undefined;
+          progress.hidden = elapsed.hidden = true;
           fileInput.disabled = codeInput.disabled = runLabelInput.disabled = continuation.disabled = false;
           form.removeAttribute("aria-busy");
           renderUploads();
