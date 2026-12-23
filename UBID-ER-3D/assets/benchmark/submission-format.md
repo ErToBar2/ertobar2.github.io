@@ -79,7 +79,7 @@ with ZipFile("submission.zip", "w") as submission:
 
 You can also use `labell3d benchmark-pack --cells cells.npz --output submission.zip`
 to package an existing NPZ. In Labell3D, select a completed 3D prediction
-run and use **Export benchmark submission**. Run
+run and use **Export original 3D ZIP**. Run
 `labell3d benchmark-score --submission submission.zip --reference reference.zip`
 to verify compatibility. The current Cloud Run target accepts up to 32 MiB
 per ZIP and up to 20,000 groups. The original format accepts up to 24 million cell rows.
@@ -105,7 +105,23 @@ lies within one face and belongs to one group. The scorer accepts up to
 24 million runs and 4,294,967,295 represented cells. It evaluates the
 original cells and their group memberships without downsampling.
 
+### Reviewed 3D exports
+
+The [small example ZIP](https://ertobar2.github.io/UBID-ER-3D/assets/benchmark/br05-3d-example.zip?v=br05-6) contains a single illustrative cell on face 0. The optional `review` object in `manifest.json` describes a reviewed export. The scorer validates these fields and returns them in the report. It scores the submitted cells as supplied and never reapplies filters. The metadata is self-reported.
+
+| Field | Meaning |
+| --- | --- |
+| `manual_edit`, `excluded_groups` | Whether the reviewer manually excluded groups and how many. Restored groups do not count. |
+| `original_groups`, `exported_groups` | Counts before review and in this ZIP. |
+| `filters.minPixels`, `filters.minRegionConfidence` | Per-observation minimum region size in pixels and confidence. |
+| `filters.minArea`, `filters.minViews` | Minimum surface area in m² and minimum number of cameras. |
+| `filters.minBestConfidence`, `filters.minAngle`, `filters.minMapped` | Minimum best confidence, view separation in degrees and mapped fraction. |
+
+Keep `projection_filters` for the settings used during projection. The original, unreviewed output omits `review`. No local file paths, observation names or user identities belong in the manifest.
+
 ## 2D validation and test
+
+For the BR-05 test, you can upload a ZIP containing only binary PNGs. Use an original photo stem followed by `.png`, one 1-bit or 8-bit grayscale channel, and values of 0 and either 1 or 255. PNGs may be inside subfolders. Omitted photos count as empty. Use [2DSubmissionZipper](https://ertobar2.github.io/UBID-ER-3D/assets/benchmark/2DSubmissionZipper.py?v=br05-6) for validation or conversion to the following portable format.
 
 Supply binary predictions for the original BR-05 photographs in `BR-05/1_images`.
 Stitch tiled outputs onto each photograph's native grid.

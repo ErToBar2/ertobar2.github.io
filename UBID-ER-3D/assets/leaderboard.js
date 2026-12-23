@@ -302,7 +302,7 @@
     const track = tracks.get(id);
     if (baseline.reference_sha256 !== track.reference_sha256 || baseline.protocol !== track.protocol) return rows;
     return [{id: `paper-${id}`, paper: true, score: baseline.score, metadata: {
-      model_name: "Ours (WACV 2027)", model_version: baseline.method,
+      model_name: "Baseline (WACV 2027)", model_version: baseline.method,
       display_name: "Bartczak et al.", affiliation: "KU Leuven"
     }}, ...rows];
   }

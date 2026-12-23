@@ -150,7 +150,11 @@
 .benchmark-command { display: flex; align-items: flex-start; gap: .55rem; justify-content: space-between; }
 .benchmark-command code { min-width: 0; align-self: center; }
 .benchmark-command button { padding: .3rem .6rem; font-size: .82rem; white-space: nowrap; }
-.benchmark-layout { margin: 1rem 0 0; }
+.benchmark-layout { margin: .85rem 0 0; }
+.benchmark-layout pre span { color: var(--ku-blue); font-weight: 600; }
+.benchmark-layout a, .benchmark-preparation-steps a { text-decoration: underline; text-underline-offset: .15em; }
+.benchmark-preparation-steps > li { padding-inline-start: .2rem; }
+.benchmark-preparation-steps > li + li { border-top: 1px solid var(--ku-line); padding-top: 1rem; }
 .benchmark-layout figcaption { color: var(--ku-blue); font-weight: 700; }
 .benchmark-layout pre { white-space: pre; overflow-x: auto; font-size: .84rem; line-height: 1.4; }
 .benchmark-resources { margin-top: 1rem; border-top: 1px solid var(--ku-line); padding-top: .75rem; font-size: .9rem; }
@@ -175,7 +179,6 @@
   .benchmark-layout pre { font-size: .78rem; }
 }
 #benchmark-preview-sample a { margin-inline-start: .65rem; white-space: nowrap; }
-#benchmark-upload-retention { flex-basis: 100%; margin: 0; }
 .benchmark-upload { flex: 1 0 100%; min-width: 0; }
 .benchmark-dropzone {
   display: grid;

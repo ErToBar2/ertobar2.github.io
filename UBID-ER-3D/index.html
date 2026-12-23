@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
 <meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
 <title>Labell3D × UBID-ER-3D · WACV 2027</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-progress">
-<script src="assets/site-config.js?v=br05-5" defer></script><script src="assets/main.js?v=br05-sequential" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/leaderboard.js?v=br05-5" defer></script><script src="assets/benchmark.js?v=br05-5" defer></script>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-6">
+<script src="assets/site-config.js?v=br05-6" defer></script><script src="assets/main.js?v=br05-sequential" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/leaderboard.js?v=br05-6" defer></script><script src="assets/benchmark.js?v=br05-6" defer></script>
 <link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
 <body>
@@ -45,7 +45,7 @@
     <a class="resource-pill" href="ETB_UBID-ER-3D_WACV2027.pdf" data-resource="paper"><svg aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
     <a class="resource-pill" href="https://youtu.be/QB0ijfZe1L8" data-resource="video"><svg aria-hidden="true"><use href="#i-video"/></svg>Video</a>
     <a class="resource-pill" href="https://doi.org/10.48804/V7O2ED" data-resource="dataset" data-traffic="dataset_click"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Download UBID-ER-<span class="project-3d">3D</span></span></a>
-    <a class="resource-pill" href="https://github.com/ErToBar2/Labell3D_v0.9.5/tree/v0.9.5-br05.5" data-resource="code" data-traffic="labell3d_click"><svg aria-hidden="true"><use href="#i-code"/></svg><span>Labell<span class="project-3d">3D</span> 0.9.5 on GitHub</span></a>
+    <a class="resource-pill" href="https://github.com/ErToBar2/Labell3D_v0.9.5/tree/v0.9.5-br05.6" data-resource="code" data-traffic="labell3d_click"><svg aria-hidden="true"><use href="#i-code"/></svg><span>Labell<span class="project-3d">3D</span> 0.9.5 on GitHub</span></a>
     <a class="resource-pill" href="#top" data-resource="supplement" data-optional-resource hidden><svg aria-hidden="true"><use href="#i-layers"/></svg>Supplement</a>
   </div>
 </div>
@@ -221,62 +221,47 @@
 <details class="benchmark-section hero-benchmark" id="benchmark">
 <summary>Submit performance</summary>
 <div class="section-heading">
-<p>Upload either track or both. Scores are visible to project moderators and appear on the public leaderboard only if you choose to publish.</p>
+<p>Submit your model’s predictions, not the model itself. You can score predictions without publishing your results.</p>
 </div>
 <details class="benchmark-preparation">
-  <summary>Prepare your prediction ZIPs</summary>
-  <p>Create a workspace folder. In File Explorer, open that folder, type <code>powershell</code> in the address bar and press Enter. Run the commands below in that window.</p>
+  <summary>Prepare submission files:</summary>
+  <figure class="benchmark-layout"><figcaption>Create a workspace folder like:</figcaption><pre><code>MyModel\
+├── masks\  or  masks.zip
+├── <a download href="assets/benchmark/2DSubmissionZipper.py?v=br05-6">2DSubmissionZipper.py</a>
+├── <a download href="assets/benchmark/Submit3D.py?v=br05-6">Submit3D.py</a>
+├── Standalone\Labell3D-0.9.5\
+├── BR-05\
+│   ├── 1_images\
+│   ├── 2_cameras\
+│   └── 3_model\
+├── <span>Submission_MyModelbr05-2d.zip</span>
+└── <span>Submission_MyModelbr05-3d.zip</span></code></pre></figure>
+  <p>The last two files are outputs named after your workspace. For large 3D runs, use an SSD if possible. Inputs can stay elsewhere. Open PowerShell in your workspace to run the commands below.</p>
   <ol class="benchmark-preparation-steps">
     <li>
-      <h3>Prepare your masks</h3>
-      <p>Use the same masks for both tracks. <strong>Omit images with no detections.</strong> Both tracks count a missing mask as empty.</p>
-      <p>Keep the original photo’s dimensions and filename, changing the extension to <code>.png</code>. Use a single channel with 0 for background and 1 or 255 for exposed rebar. Stitch tiles back onto the full image.</p>
-      <p>Keep your PNGs in a folder or ZIP anywhere on your computer. You can paste paths copied from File Explorer.</p>
-    </li>
-    <li>
-      <h3 id="prepare-2d-title">Create a 2D ZIP</h3>
-      <p>For 3D only, skip to step 3. Otherwise save the <a download href="assets/benchmark/pack-br05-2d.py?v=br05-5">2D packer</a> in your workspace. It includes the BR-05 frame list and checks filenames and dimensions.</p>
+      <h3 id="prepare-2d-title">Submit <span class="project-3d">2D</span> predictions</h3>
+      <p>Upload a ZIP of single-channel binary PNG masks. Keep each photo’s original filename and dimensions, changing the extension to <code>.png</code>. Use 0 for background and 1 or 255 for rebar. You can omit empty masks in both tracks.</p>
+      <p>Optionally, use <a download href="assets/benchmark/2DSubmissionZipper.py?v=br05-6">2DSubmissionZipper</a> to check a folder or ZIP, fix common formatting issues and create a submission ZIP.</p>
       <pre class="benchmark-command"><code>python -m pip install numpy Pillow
-python pack-br05-2d.py</code></pre>
-      <p>Paste your PNG folder or ZIP path when prompted. Press Enter to use <code>Prediction\masks</code>. Upload <code>br05-2d.zip</code> below or use it again in step 3.</p>
+python 2DSubmissionZipper.py</code></pre>
     </li>
     <li>
-      <h3 id="prepare-3d-title">Project to 3D</h3>
-      <p>Use 64-bit Python 3.12 and a GPU with OpenGL 4.3 support. Extract the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-5" data-traffic="benchmark_zip_click">Labell3D 0.9.5 benchmark build</a> wherever you like.</p>
-      <p>Already have <code>BR-05</code>? Leave it where it is. Otherwise, in the <a href="https://doi.org/10.48804/V7O2ED" data-traffic="dataset_click">dataset repository</a>, choose <strong>Change View → Tree → BR-05</strong>. Download both ZIPs and extract them into one <code>BR-05</code> folder.</p>
-      <p>Run this in your workspace. If prompted, paste the <code>Labell3D-0.9.5</code> folder containing <code>Start Labell3d.bat</code>. Confirm or paste the <code>BR-05</code> folder and your <strong>2D submission ZIP, PNG ZIP or mask folder</strong>.</p>
-      <pre class="benchmark-command"><code>&amp; {
-  $app = ".\Standalone\Labell3D-0.9.5"
-  while (!(Test-Path -LiteralPath "$app\Start Labell3d.bat" -PathType Leaf)) {
-    $app = (Read-Host "Paste the Labell3D-0.9.5 folder").Trim().Trim('"')
-    if (!$app) { return }
-  }
-  &amp; "$app\Start Labell3d.bat" benchmark-project --workspace "$PWD" --prompt --surface-only --ui
-}</code></pre>
-      <p>Keep PowerShell open until it prints the path to <code>BR-05-benchmark-submission.zip</code>. Upload that file below. Remove <code>--ui</code> if you only want terminal progress.</p>
-      <p>Already finished projection? To repeat just the export, add <code>--resume JOB_ID</code> to the command using the job folder name from your workspace.</p>
-      <figure class="benchmark-layout"><figcaption>Example folders and files. Inputs can be on different drives.</figcaption><pre><code>Labell3D-0.9.5\
-└── Start Labell3d.bat
-BR-05\
-├── 1_images\
-├── 2_cameras\
-└── 3_model\
-Workspace\
-├── pack-br05-2d.py              2D packer
-├── br05-2d.zip                  2D output and optional 3D input
-└── Prediction\
-    └── BR-05-project\jobs\      3D results</code></pre></figure>
+      <h3 id="prepare-3d-title">Submit <span class="project-3d">3D</span> predictions</h3>
+      <p>In the <a href="https://doi.org/10.48804/V7O2ED" data-traffic="dataset_click">dataset repository</a>, choose <strong>Change View → Tree → BR-05</strong>. Download both ZIPs and extract them into one <code>BR-05</code> folder.</p>
+      <p>Extract the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-6" data-traffic="benchmark_zip_click">Labell3D 0.9.5 benchmark build</a> in your workspace. Run the included launcher to project and aggregate the predictions. You’ll need Windows, 64-bit Python 3.12 and a GPU with OpenGL 4.3 support.</p>
+      <pre class="benchmark-command"><code>python Submit3D.py</code></pre>
+      <p>Confirm the paths to your dataset and masks. You can also use your 2D submission ZIP. Open the progress link at any time. Labell3D saves a lightweight <code>Submission_MyModelbr05-3d.zip</code> alongside your 2D ZIP.</p>
+      <p><em>To review a completed run, use <code>python Submit3D.py --review</code> and choose <strong>Process → Review and export 3D… → Export reviewed 3D ZIP</strong>. This separate ZIP records your filters and manual exclusions. Choose <strong>Export original 3D ZIP</strong> for the unedited result.</em></p>
+      <p>Using a custom projection pipeline? Match the <a download href="assets/benchmark/br05-3d-example.zip?v=br05-6">example 3D submission ZIP</a> and follow the <a href="assets/benchmark/submission-format.md?v=br05-6">submission format</a> with the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 grid</a>.</p>
     </li>
   </ol>
   <details class="benchmark-resources">
-    <summary>Optional files and technical details</summary>
-    <p>Inspect the <a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">frame list</a> or verify the Labell3D download with its <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip.sha256?v=br05-5">SHA-256 checksum</a>.</p>
-    <p>Labell3D keeps predictions supported by one view by default and records the filters in the ZIP. For custom 3D methods, use the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 grid</a> and <a href="assets/benchmark/submission-format.md?v=br05-5">submission format</a>.</p>
+    <summary>Reference files</summary>
+    <p><a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list</a> · <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip.sha256?v=br05-6">Labell3D checksum</a></p>
   </details>
 </details>
 <p id="benchmark-preview-sample" hidden>Try the paper predictions <a data-sample-track="2d-test" hidden>Download 2D ZIP</a> <a data-sample-track="3d" hidden>Download 3D ZIP</a></p>
 <form id="benchmark-form" class="benchmark-form" hidden>
-<p id="benchmark-upload-retention" class="board-note" hidden>Prediction ZIPs are deleted after processing. Score summaries are kept until a moderator removes them.</p>
 <div class="benchmark-upload">
   <button class="benchmark-dropzone" id="benchmark-dropzone" type="button" aria-labelledby="benchmark-upload-title benchmark-upload-browse" aria-describedby="benchmark-upload-hint benchmark-upload-limit">
     <span class="benchmark-upload-icon" aria-hidden="true">↑</span>

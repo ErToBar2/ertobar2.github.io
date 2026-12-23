@@ -71,6 +71,11 @@
     const coverage = card.querySelector(".benchmark-coverage");
     coverage.hidden = !Number.isInteger(scores.frames_scored);
     if (!coverage.hidden) coverage.textContent = `${scores.frames_scored.toLocaleString("en")} frames scored.`;
+    if (scores.track === "3d" && scores.review) {
+      const {original_groups, exported_groups, excluded_groups} = scores.review;
+      coverage.hidden = false;
+      coverage.textContent = `Reviewed export · ${exported_groups.toLocaleString("en")} of ${original_groups.toLocaleString("en")} groups retained · ${excluded_groups.toLocaleString("en")} manually excluded`;
+    }
     const metric = (name) => scores.track === "3d"
       ? "Surface " + name : name[0].toUpperCase() + name.slice(1);
     card.querySelector("dl").append(...[
@@ -251,7 +256,6 @@
       document.getElementById("benchmark-code-field").hidden = !codeInput.required;
       const continuationEnabled = tracks.size === 2 && benchmark.sequential_upload_supported;
       document.getElementById("benchmark-continuation-field").hidden = !continuationEnabled;
-      document.getElementById("benchmark-upload-retention").hidden = !benchmark.sequential_upload_supported;
       if (benchmark.sequential_upload_supported) {
         capacityTip.hidden = false;
         capacityTip.textContent = "Checking available uploads…";
