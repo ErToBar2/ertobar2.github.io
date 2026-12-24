@@ -437,7 +437,6 @@
     get("standings-message").hidden = !text;
     boardStatus.textContent = text;
     get("standings-retry").hidden = !retry;
-    get("standings-refresh").disabled = inFlight;
     get("standings-retry").disabled = inFlight;
   }
 
@@ -510,7 +509,6 @@
     if (!document.hidden && !get("hero-ubid").hidden && loadedAt &&
         Date.now() - loadedAt > 30000 && !inFlight && config) void refreshPublic();
   }
-  get("standings-refresh").addEventListener("click", () => refreshPublic());
   get("standings-retry").addEventListener("click", () => {
     if (!config) get("benchmark-retry").click();
     else void refreshPublic();

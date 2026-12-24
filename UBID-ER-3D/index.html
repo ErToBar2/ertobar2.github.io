@@ -5,9 +5,9 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
 <meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
 <title>Labell3D × UBID-ER-3D · WACV 2027</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-compare-8">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-clean-10">
 <link rel="stylesheet" href="assets/leaderboard-plot.css?v=br05-plots-9"><link rel="stylesheet" href="assets/run-merge.css?v=br05-compare-8">
-<script src="assets/site-config.js?v=br05-7" defer></script><script src="assets/main.js?v=br05-sequential" defer></script><script src="assets/leaderboard-charts.js?v=br05-plots-9" defer></script><script src="assets/standings.js?v=br05-plots-9" defer></script><script src="assets/run-history.js?v=br05-compare-8" defer></script><script src="assets/leaderboard.js?v=br05-compare-8" defer></script><script src="assets/benchmark.js?v=br05-compare-8" defer></script>
+<script src="assets/site-config.js?v=br05-7" defer></script><script src="assets/main.js?v=br05-sequential" defer></script><script src="assets/leaderboard-charts.js?v=br05-plots-9" defer></script><script src="assets/standings.js?v=br05-clean-10" defer></script><script src="assets/run-history.js?v=br05-compare-8" defer></script><script src="assets/leaderboard.js?v=br05-clean-10" defer></script><script src="assets/benchmark.js?v=br05-compare-8" defer></script>
 <link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
 <body>
@@ -203,28 +203,6 @@
     </div>
     <div id="standings-loading" aria-hidden="true"><div></div><div></div><div></div></div>
     <div id="standings-view" hidden>
-      <div class="standings-tools" id="standings-tools">
-        <label class="standings-search">Find a run<input id="standings-search" type="search" placeholder="Model, submitter or affiliation" maxlength="160" autocomplete="off"></label>
-        <label>Tracks<select id="standings-tracks">
-          <option value="all">All runs</option><option value="2d">With 2D</option><option value="3d">With 3D</option><option value="both">Both tracks</option>
-        </select></label>
-        <label>Sort by<select id="standings-order">
-          <option value="rank">Best rank</option><option value="0/dice">2D Dice</option><option value="1/dice">3D Dice</option>
-          <option value="0/iou">2D IoU</option><option value="1/iou">3D IoU</option>
-          <option value="date">Published</option><option value="model">Model</option><option value="submitter">Submitter</option>
-        </select></label>
-        <button type="button" id="standings-direction" class="board-button" aria-label="Reverse sort order">↑</button>
-        <button type="button" id="standings-refresh" class="board-button">Refresh</button>
-      </div>
-      <div class="standings-scope">
-        <span id="standings-range" role="status"></span>
-        <button type="button" class="board-button" id="standings-reset" hidden>Clear filters</button>
-        <div class="standings-pages" id="standings-pages" hidden>
-          <button type="button" class="board-button" id="standings-prev" aria-label="Previous results page">←</button>
-          <label>Page <select id="standings-page"></select> <span id="standings-total"></span></label>
-          <button type="button" class="board-button" id="standings-next" aria-label="Next results page">→</button>
-        </div>
-      </div>
       <div id="results" class="board-comparison">
         <div class="standings-detail chart-mode">
           <div role="group" aria-label="Chart and table view">
@@ -245,13 +223,7 @@
         <p class="board-chart-description" id="leaderboard-chart-description" hidden></p>
         <div class="board-chart-tooltip" id="leaderboard-chart-tooltip" role="tooltip" hidden></div>
       </div>
-      <div class="standings-detail">
-        <h3>Results table</h3>
-        <div role="group" aria-label="Table and chart view">
-          <button type="button" data-standings-mode="segmentation" aria-pressed="true">Semantic segmentation</button>
-          <button type="button" data-standings-mode="instance" aria-pressed="false">Instance segmentation</button>
-        </div>
-      </div>
+      <h3 id="results-table-title">Results table</h3>
       <p class="board-note" id="standings-hint">Select up to five runs across pages to compare them with the baseline.</p>
       <div id="standings-selection" hidden>
         <span id="standings-chosen"></span>
@@ -266,7 +238,7 @@
       </div>
       <div id="standings-bottom" hidden>
         <button class="board-button" id="standings-back" type="button">← Previous</button>
-        <span id="standings-page-note"></span>
+        <label>Page <select id="standings-page"></select> <span id="standings-total"></span></label>
         <button class="board-button" id="standings-forward" type="button">Next →</button>
       </div>
     </div>
