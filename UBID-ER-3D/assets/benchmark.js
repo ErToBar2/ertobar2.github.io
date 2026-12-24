@@ -158,6 +158,11 @@
         try { readEvents(); } catch { request.abort(); }
       });
       request.addEventListener("load", () => {
+        if (request.status === 401 && headers.Authorization && !codeInput.required) {
+          document.dispatchEvent(new Event("benchmark:expired"));
+          reject(new Error("Sign in again before uploading."));
+          return;
+        }
         try {
           if (isStream()) {
             readEvents();
@@ -233,6 +238,7 @@
       benchmark.tracks = benchmark.tracks.filter(track => track.id === "2d-test" || track.id === "3d");
       if (!benchmark.tracks.length) throw new Error("BR-05 test tracks unavailable");
       const tracks = new Set(benchmark.tracks.map(track => track.id));
+      const needsLogin = Boolean(benchmark.leaderboard?.account_runs_supported);
       const preview = window.PROJECT_PAGE.benchmarkPreview && endpoint === location.origin && location.hostname === "127.0.0.1";
       for (const link of previewSample.querySelectorAll("a")) {
         const track = link.dataset.sampleTrack;
@@ -246,6 +252,8 @@
         const [track] = tracks;
         document.getElementById("benchmark-upload-hint").textContent = `Add a ${trackName(track)} prediction ZIP.`;
         fileInput.multiple = false;
+      } else if (needsLogin) {
+        document.getElementById("benchmark-upload-hint").textContent = "Upload either track or both together. You can add the other track later from My submissions.";
       } else if (benchmark.sequential_upload_supported) {
         document.getElementById("benchmark-upload-hint").textContent = "Add either ZIP or both. Save the first upload’s code if you want to add the other track later.";
       }
@@ -255,7 +263,7 @@
       codeInput.required = benchmark.access_code_required;
       document.getElementById("benchmark-code-field").hidden = !codeInput.required;
       const continuationEnabled = tracks.size === 2 && benchmark.sequential_upload_supported;
-      document.getElementById("benchmark-continuation-field").hidden = !continuationEnabled;
+      document.getElementById("benchmark-continuation-field").hidden = !continuationEnabled || needsLogin;
       if (benchmark.sequential_upload_supported) {
         capacityTip.hidden = false;
         capacityTip.textContent = "Checking available uploads…";
@@ -265,11 +273,24 @@
         submitArea.addEventListener("focusin", () => refreshCapacity());
         refreshCapacity();
       }
-      form.hidden = false;
+      form.hidden = needsLogin;
 
       let uploads = [];
       let busy = false;
       let activeUpload;
+      document.addEventListener("benchmark:identity", ({detail: signedIn}) => {
+        if (!needsLogin) return;
+        form.hidden = !signedIn;
+        if (!signedIn) {
+          uploads = [];
+          form.reset();
+          next.hidden = true;
+          nextCode.textContent = "";
+          showScores([]);
+          renderUploads();
+          status.textContent = "";
+        }
+      });
 
       function renderUploads() {
         fileList.hidden = uploads.length === 0;
@@ -310,8 +331,8 @@
           .map(({report, receipt}) => ({report: label ? {...report, run_label: label} : report, receipt}));
         showScores(scored.map(({report}) => report));
         const pendingCode = scored.length === 1 && uploads.find(upload => upload.continuationCode)?.continuationCode;
-        next.hidden = !pendingCode;
-        nextCode.textContent = pendingCode || "";
+        next.hidden = !pendingCode || needsLogin;
+        nextCode.textContent = needsLogin ? "" : pendingCode || "";
         if (scored.length && uploads.every(upload => upload.scores)) {
           document.dispatchEvent(new CustomEvent("benchmark:scored", {detail: scored}));
         } else {
@@ -370,6 +391,7 @@
       });
       document.addEventListener("benchmark:published", () => {
         uploads = [];
+        runLabelInput.value = "";
         next.hidden = true;
         nextCode.textContent = "";
         renderUploads();
@@ -377,14 +399,24 @@
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (busy || !uploads.some(upload => !upload.scores)) return;
-        const enteredCode = continuationEnabled ? continuation.value.trim().toLowerCase() : "";
+        const enteredCode = continuationEnabled && !needsLogin ? continuation.value.trim().toLowerCase() : "";
         if (enteredCode && uploads.length !== 1) {
           status.textContent = "Select only the ZIP for the other track when using an upload code.";
           return;
         }
         const headers = { "Content-Type": "application/zip" };
-        if (codeInput.required) headers.Authorization = `Bearer ${codeInput.value}`;
+        if (needsLogin) {
+          const session = sessionStorage.getItem("ubid.leaderboard.session." + endpoint);
+          if (!session) {
+            document.dispatchEvent(new Event("benchmark:expired"));
+            return;
+          }
+          headers.Authorization = "Bearer " + session;
+          if (runLabelInput.value.trim()) headers["X-Benchmark-Run-Label"] = encodeURIComponent(runLabelInput.value.trim());
+          if (codeInput.required) headers["X-Benchmark-Access-Code"] = codeInput.value;
+        } else if (codeInput.required) headers.Authorization = `Bearer ${codeInput.value}`;
         busy = true;
+        document.dispatchEvent(new CustomEvent("benchmark:uploading", {detail: true}));
         fileInput.disabled = codeInput.disabled = runLabelInput.disabled = continuation.disabled = true;
         form.setAttribute("aria-busy", "true");
         progress.hidden = elapsed.hidden = false;
@@ -459,6 +491,7 @@
             renderUploads();
           }
           updateResults();
+          if (form.hidden) return;
           status.textContent = uploads.every(upload => upload.scores)
             ? "Scoring complete." : "Check the message beneath each ZIP. Replace or retry any ZIP that could not be scored.";
         } finally {
@@ -469,6 +502,7 @@
           fileInput.disabled = codeInput.disabled = runLabelInput.disabled = continuation.disabled = false;
           form.removeAttribute("aria-busy");
           renderUploads();
+          document.dispatchEvent(new CustomEvent("benchmark:uploading", {detail: false}));
           if (benchmark.sequential_upload_supported) refreshCapacity(true);
         }
       });

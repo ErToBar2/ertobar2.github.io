@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
 <meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
 <title>Labell3D × UBID-ER-3D · WACV 2027</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-6">
-<script src="assets/site-config.js?v=br05-6" defer></script><script src="assets/main.js?v=br05-sequential" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/leaderboard.js?v=br05-6" defer></script><script src="assets/benchmark.js?v=br05-6" defer></script>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-runs-7">
+<script src="assets/site-config.js?v=br05-6" defer></script><script src="assets/main.js?v=br05-sequential" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/run-history.js?v=br05-runs-7" defer></script><script src="assets/leaderboard.js?v=br05-runs-7" defer></script><script src="assets/benchmark.js?v=br05-runs-7" defer></script>
 <link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
 <body>
@@ -252,7 +252,7 @@ python 2DSubmissionZipper.py</code></pre>
       <pre class="benchmark-command"><code>python Submit3D.py</code></pre>
       <p>Confirm the paths to your dataset and masks. You can also use your 2D submission ZIP. Open the progress link at any time. Labell3D saves a lightweight <code>Submission_MyModelbr05-3d.zip</code> alongside your 2D ZIP.</p>
       <p><em>To review a completed run, use <code>python Submit3D.py --review</code> and choose <strong>Process → Review and export 3D… → Export reviewed 3D ZIP</strong>. This separate ZIP records your filters and manual exclusions. Choose <strong>Export original 3D ZIP</strong> for the unedited result.</em></p>
-      <p>Using a custom projection pipeline? Match the <a download href="assets/benchmark/br05-3d-example.zip?v=br05-6">example 3D submission ZIP</a> and follow the <a href="assets/benchmark/submission-format.md?v=br05-6">submission format</a> with the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 grid</a>.</p>
+      <p>Using a custom projection pipeline? Match the <a download href="assets/benchmark/br05-3d-example.zip?v=br05-6">example 3D submission ZIP</a> and follow the <a href="assets/benchmark/submission-format.md?v=br05-runs-7">submission format</a> with the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 grid</a>.</p>
     </li>
   </ol>
   <details class="benchmark-resources">
@@ -260,6 +260,38 @@ python 2DSubmissionZipper.py</code></pre>
     <p><a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list</a> · <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip.sha256?v=br05-6">Labell3D checksum</a></p>
   </details>
 </details>
+<div id="benchmark-login" class="run-login" hidden>
+  <div><h3>Sign in to submit predictions</h3>
+  <p>Use your GitHub account to find earlier scores, add a missing track or start a new run. Only results you publish appear on the leaderboard.</p></div>
+  <button type="button" class="dialog-done" data-board-signin="submit">Sign in with GitHub</button>
+</div>
+<p id="benchmark-auth-status" role="status"></p>
+<section class="run-history" id="run-history" aria-labelledby="run-title" hidden>
+  <div class="run-head">
+    <h3 id="run-title">My submissions <span id="run-count"></span></h3>
+    <div><span id="run-account"></span><button type="button" class="board-button" id="run-reload">Refresh</button><button type="button" class="board-button" id="run-signout">Sign out</button></div>
+  </div>
+  <p id="run-intro" class="board-note">Choose <strong>Add 2D</strong> or <strong>Add 3D</strong> to complete a row. <strong>Review</strong> reopens a private score without another upload.</p>
+  <p id="run-status" role="status"></p>
+  <div id="run-list" hidden>
+    <div class="run-sort"><label for="run-sort">Sort by</label>
+      <select id="run-sort"><option value="name">Model</option><option value="id">Run ID</option><option value="updated">Updated</option><option value="status">Status</option><option value="2d-test">2D Dice</option><option value="3d">3D Dice</option></select>
+      <button type="button" class="board-button" id="run-direction">Newest first</button>
+    </div>
+    <div class="run-scroll" tabindex="0" role="region" aria-label="Your submissions, inactive runs last">
+      <table class="run-table"><thead><tr>
+        <th scope="col"><button data-sort="name" type="button">Model</button></th>
+        <th scope="col"><button data-sort="id" type="button">Run ID</button></th>
+        <th scope="col"><button data-sort="updated" type="button">Updated</button></th>
+        <th scope="col"><button data-sort="status" type="button">Status</button></th>
+        <th scope="col"><button data-sort="2d-test" type="button">2D Dice</button></th>
+        <th scope="col"><button data-sort="3d" type="button">3D Dice</button></th>
+        <th scope="col">Actions</th>
+      </tr></thead><tbody id="run-rows"></tbody></table>
+    </div>
+  </div>
+  <div id="run-selection" hidden><span id="run-plan"></span><button id="run-new" class="board-button" type="button">Start a new run</button></div>
+</section>
 <p id="benchmark-preview-sample" hidden>Try the paper predictions <a data-sample-track="2d-test" hidden>Download 2D ZIP</a> <a data-sample-track="3d" hidden>Download 3D ZIP</a></p>
 <form id="benchmark-form" class="benchmark-form" hidden>
 <div class="benchmark-upload">
@@ -273,7 +305,7 @@ python 2DSubmissionZipper.py</code></pre>
   <input id="benchmark-file" type="file" accept=".zip,application/zip" multiple hidden>
   <ul id="benchmark-upload-files" class="benchmark-upload-files" aria-label="Selected prediction ZIPs" hidden></ul>
 </div>
-<label for="benchmark-run-label"><span>Run label <small>(local, optional)</small></span><input id="benchmark-run-label" type="text" maxlength="80" autocomplete="off"></label>
+<label for="benchmark-run-label"><span>Run label <small>(private, optional)</small></span><input id="benchmark-run-label" type="text" maxlength="80" autocomplete="off" placeholder="e.g. DeepLabV3+ epoch 31"></label>
 <label id="benchmark-code-field" for="benchmark-code" hidden>Access code <input id="benchmark-code" type="password" autocomplete="off"></label>
 <label id="benchmark-continuation-field" for="benchmark-continuation" hidden><span>Upload code <small>(to link a second track)</small></span><input id="benchmark-continuation" type="text" maxlength="32" pattern="[0-9A-Fa-f]{32}" title="32 hexadecimal characters" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <div class="benchmark-submit">
@@ -309,8 +341,10 @@ python 2DSubmissionZipper.py</code></pre>
 <section class="board-panel" id="benchmark-publication" aria-labelledby="benchmark-publication-title" hidden>
 <h3 id="benchmark-publication-title" tabindex="-1">Leaderboard details <small>(optional)</small></h3>
 <p id="benchmark-publish-summary"></p>
-<p class="board-note" id="benchmark-publish-note">You can fill this in while your ZIP is scored. Your details stay in this tab until you publish. Publishing shares your verified GitHub email with the moderators.</p>
+<p class="board-note" id="benchmark-publish-note">You can fill in the details while scoring. Publishing shares your verified GitHub email with the moderators.</p>
 <form id="benchmark-publish-form" class="board-stack" hidden>
+<label id="run-destination-label" for="run-destination" hidden>Leaderboard row<select id="run-destination" required disabled></select></label>
+<p id="run-explanation" role="status" hidden></p>
 <div class="board-fields">
 <label>Model name<input name="model_name" maxlength="100" required></label>
 <label>Model or checkpoint version<input name="model_version" maxlength="80"></label>
@@ -370,7 +404,7 @@ python 2DSubmissionZipper.py</code></pre>
 <span id="leaderboard-auth-status" role="status"></span>
 </div>
 <details class="board-panel board-details" id="leaderboard-mine" hidden>
-<summary>My published scores</summary><p id="leaderboard-mine-status" role="status"></p><ul id="leaderboard-mine-list" class="board-entries"></ul>
+<summary>My published scores</summary><p><a href="#benchmark">See all runs and add a track</a></p><p id="leaderboard-mine-status" role="status"></p><ul id="leaderboard-mine-list" class="board-entries"></ul>
 </details>
 <details class="board-panel board-details" id="leaderboard-admin" hidden>
 <summary>Moderation</summary>

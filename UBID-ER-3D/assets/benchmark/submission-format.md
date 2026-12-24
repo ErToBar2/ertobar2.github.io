@@ -2,7 +2,9 @@
 
 ## Submit either track or both
 
-Upload either track, select the two separate ZIPs together, or use the first upload’s code with the second ZIP within 24 hours and before publishing. Use predictions from the same model run for both tracks. A paired submission appears on one leaderboard row when published.
+Sign in with GitHub on the [benchmark page](https://ertobar2.github.io/UBID-ER-3D/#benchmark). Upload either track or both ZIPs together. Use predictions from the same model run for both tracks.
+
+To add the other track later, find the run in **My submissions** and choose **Add 2D** or **Add 3D**. You can also choose the row after scoring. Check the model and run ID before publishing. Both scores will appear on the same row. **Review** reopens a private score without another upload.
 
 The legacy combined format is a ZIP containing `br05-2d.zip` and `br05-3d.zip` at its root. Each inner ZIP follows the corresponding single-track format below.
 

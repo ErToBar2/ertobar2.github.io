@@ -86,6 +86,21 @@
   let session;
   let account;
   let pendingScores;
+  const loginMessage = get("benchmark-auth-status");
+  const historyView = window.createSubmissionHistory({
+    api, node, get, percentage,
+    changed(reset = true) {
+      if (reset) publishConsent.checked = false;
+      updatePublicationForm();
+    },
+    review(scores) {
+      clearDraft();
+      document.dispatchEvent(new CustomEvent("benchmark:restore-score", {detail: scores.map(item => item.report)}));
+      showPublishOffer(scores);
+      showDraft(scores[0].report.run_label);
+      get("benchmark-result").scrollIntoView({block: "start"});
+    }
+  });
   const entries = new Map();
   let publicRequest = 0;
   const tableBody = get("leaderboard-body");
@@ -143,6 +158,11 @@
       if (editDialog.open) editDialog.close();
     }
     if (!account) {
+      pendingScores = undefined;
+      publication.hidden = true;
+      publishStatus.textContent = "";
+      get("benchmark-publish-summary").textContent = "";
+      clearDraft();
       minePanel.open = false;
       adminPanel.open = false;
       banForm.reset();
@@ -151,6 +171,11 @@
       banAccount.replaceChildren();
       get("leaderboard-admin-body").replaceChildren();
       get("leaderboard-mine-list").replaceChildren();
+    }
+    if (config?.account_runs_supported) {
+      loginMessage.textContent = "";
+      historyView.setAccount(account);
+      document.dispatchEvent(new CustomEvent("benchmark:identity", {detail: Boolean(account)}));
     }
     updatePublicationForm();
     openModerationTools();
@@ -161,7 +186,11 @@
     publishForm.hidden = !drafting;
     get("benchmark-publish-signin").hidden = Boolean(account) || !pendingScores;
     publishConsent.closest("label").hidden = publishButton.hidden = !ready;
-    publishConsent.disabled = publishButton.disabled = !ready || publishing;
+    const target = historyView.selected();
+    publishButton.textContent = target?.status === "published" ? "Add to existing row" :
+      target || pendingScores?.length === 2 ? "Publish both scores" : "Publish results";
+    publishConsent.disabled = publishButton.disabled = !ready || publishing ||
+      (config?.account_runs_supported && !historyView.ready());
     publishCancel.hidden = !pendingScores;
     publishCancel.disabled = publishing;
     if (!ready) publishConsent.checked = false;
@@ -187,6 +216,7 @@
     if (!valid || scores.some((item, index) => item.receipt !== pendingScores?.[index]?.receipt)
         || scores.length !== pendingScores?.length) publishConsent.checked = false;
     pendingScores = valid ? scores : undefined;
+    if (config?.account_runs_supported) historyView.setScores(pendingScores);
     publishStatus.textContent = "";
     get("benchmark-publish-summary").textContent = pendingScores?.map(({report}) =>
       `${report.track === "3d" ? "3D" : "2D"} Dice ${percentage.format(report.dice)}`).join(" · ") || "";
@@ -218,7 +248,7 @@
       if (previous) {
         session = previous;
         setAccount(previous, await api("/auth/me", {authenticated: true}));
-      }
+      } else setAccount();
       return;
     }
     const login = JSON.parse(sessionStorage.getItem(oauthKey) || "null");
@@ -240,10 +270,12 @@
         }
       }
     }
-    location.hash = login.intent === "publish" ? "benchmark-publication" : "moderation";
+    location.hash = login.intent === "submit" ? "benchmark" :
+      login.intent === "publish" ? "benchmark-publication" : "moderation";
     if (returnedError) throw new Error("GitHub sign-in was cancelled. You can try again.");
     const response = await api("/auth/github", {body: {code: returnedCode, verifier: login.verifier}});
     setAccount(response.session, response.account);
+    if (login.intent === "submit") get("run-history").scrollIntoView({block: "start"});
   }
 
   function safeLink(label, href) {
@@ -431,7 +463,8 @@
       if (requestSession !== session) return;
       const list = rows.map((entry) => {
         const li = node("li");
-        li.append(node("span", `${entry.metadata.model_name} · ${entry.score.track} · ${entry.status}`));
+        const runId = entry.run_id || entry.pair_id || entry.id;
+        li.append(node("span", `${entry.metadata.model_name} · ${entry.score.track === "3d" ? "3D" : "2D"} · ${entry.status} · Run ${runId.slice(0, 12)}`));
         if (entry.status === "published") li.append(actionButton("Withdraw result", entry.id, "withdraw"));
         return li;
       });
@@ -495,6 +528,8 @@
     try {
       await resumeSignIn();
     } catch (error) {
+      setAccount();
+      loginMessage.textContent = error.message;
       authStatus.textContent = error.message;
       if (!publication.hidden) publishStatus.textContent = error.message;
     }
@@ -525,7 +560,7 @@
     try {
       await api(`/admin/entries/${id}/metadata`, {body: formMetadata(editForm), authenticated: true});
       editDialog.close();
-      await Promise.all([refreshAdmin(), refreshPublic()]);
+      await Promise.all([refreshAdmin(), refreshPublic(), historyView.refresh()]);
       get("leaderboard-admin-status").textContent = "Submission details updated.";
     } catch (error) {
       editStatus.textContent = error.message;
@@ -541,6 +576,16 @@
     showPublishOffer();
     showDraft(detail);
   });
+  document.addEventListener("benchmark:uploading", ({detail}) => {
+    if (!config?.account_runs_supported) return;
+    historyView.setBusy(detail);
+    get("leaderboard-signout").disabled = detail;
+    if (!detail) void historyView.refresh();
+  });
+  document.addEventListener("benchmark:expired", () => {
+    setAccount();
+    loginMessage.textContent = "Your session expired. Sign in again to view your saved scores or retry the upload.";
+  });
   document.addEventListener("benchmark:scored", ({detail}) => showPublishOffer(detail));
   document.addEventListener("benchmark:cleared", () => showPublishOffer());
   publishOffer.addEventListener("click", () => {
@@ -550,6 +595,14 @@
   publishCancel.addEventListener("click", () => {
     publication.hidden = true;
     clearDraft();
+    if (config?.account_runs_supported) {
+      historyView.reset();
+      showPublishOffer();
+      document.dispatchEvent(new Event("benchmark:published"));
+      void historyView.refresh();
+      get("run-history").scrollIntoView({block: "start"});
+      return;
+    }
     publishOffer.focus();
   });
   for (const button of document.querySelectorAll("[data-board-signin]")) {
@@ -559,7 +612,8 @@
       try {
         await signIn(button.dataset.boardSignin);
       } catch (error) {
-        const status = button.dataset.boardSignin === "publish" ? publishStatus : authStatus;
+        const status = button.dataset.boardSignin === "submit" ? loginMessage :
+          button.dataset.boardSignin === "publish" ? publishStatus : authStatus;
         status.textContent = error.message;
         button.disabled = false;
       }
@@ -600,7 +654,7 @@
         if (requestSession !== session) return;
         workbookForm.reset();
         workbookStatus.textContent = `${updated} updated · ${deleted} deleted`;
-        await Promise.all([refreshAdmin(), refreshPublic()]);
+        await Promise.all([refreshAdmin(), refreshPublic(), historyView.refresh()]);
       } else {
         const blob = await response.blob();
         if (requestSession !== session) return;
@@ -629,31 +683,40 @@
     event.preventDefault();
     if (!pendingScores || !account || publishing || !publishConsent.checked) return;
     const scores = pendingScores;
-    const paired = scores.length === 2;
-    const receipts = paired ? {receipts: scores.map(item => item.receipt)} : {receipt: scores[0].receipt};
+    if (config.account_runs_supported && !historyView.ready()) return;
+    const target = historyView.selected();
+    const paired = scores.length === 2 || Boolean(target);
+    const receipts = scores.length === 2 ? {receipts: scores.map(item => item.receipt)} :
+      {receipt: scores[0].receipt, ...(target ? {attach_to: target.attach_to} : {})};
     const consent = new FormData(publishForm).get("consent");
-    const metadata = formMetadata(publishForm);
+    const metadata = target?.status === "published" ? target.metadata : formMetadata(publishForm);
     publishing = true;
+    if (config.account_runs_supported) historyView.publishing(true);
+    get("leaderboard-signout").disabled = true;
     updatePublicationForm();
     publishStatus.textContent = paired ? "Publishing both scores…" : "Publishing your score…";
     try {
       await api("/leaderboard", {body: {...receipts, metadata, consent: consent === "on"}, authenticated: true});
       if (pendingScores === scores) {
         pendingScores = undefined;
+        if (config.account_runs_supported) historyView.reset();
         clearDraft();
         const link = node("a", "View leaderboard");
         link.href = "#leaderboard";
-        const message = paired ? "Both scores were published on one row. " : "Score published. ";
+        const message = target ? "Both scores are on run " + target.run_id.slice(0, 12) + ". " :
+          paired ? "Both scores were published on one row. " : "Score published. ";
         publishStatus.replaceChildren(document.createTextNode(message), link);
         document.dispatchEvent(new Event("benchmark:published"));
       }
-      await refreshPublic();
+      await Promise.all([refreshPublic(), historyView.refresh()]);
       if (minePanel.open) void refreshMine();
       if (adminPanel.open) void refreshAdmin();
     } catch (error) {
       publishStatus.textContent = error.message;
     } finally {
       publishing = false;
+      if (config.account_runs_supported) historyView.publishing(false);
+      get("leaderboard-signout").disabled = false;
       updatePublicationForm();
     }
   });
@@ -680,7 +743,7 @@
     button.disabled = true;
     try {
       await api(path, {body: moderator ? {action} : {}, authenticated: true});
-      await Promise.all([refreshPublic(), moderator ? refreshAdmin() : refreshMine()]);
+      await Promise.all([refreshPublic(), historyView.refresh(), moderator ? refreshAdmin() : refreshMine()]);
       status.textContent = moderator ? `Result ${action === "hide" ? "hidden" : "restored"}.` : "Result withdrawn.";
     } catch (error) {
       status.textContent = error.message;
