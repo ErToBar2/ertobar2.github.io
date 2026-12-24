@@ -410,34 +410,6 @@ python 2DSubmissionZipper.py</code></pre>
 <p id="benchmark-manage" hidden><a href="#moderation">Manage my submissions</a></p>
 </details>
 
-<section class="dataset-section" id="dataset" aria-labelledby="dataset-title"><div class="section-wrap">
-<div class="section-heading light">
-  <h2 id="dataset-title">Full UAS-based bridge inspection dataset</h2>
-  <p>Complete, registered UAS inspections cover five reinforced-concrete canal bridges. Flight paths follow the whole structure, so defects often appear far from the centre of the frame or at steep viewing angles.</p>
-  <p>Compared with datasets of selected damage images, full inspections make detection harder. Exposed rebar can occupy a tiny fraction of a 20-megapixel frame. Frequent overexposure and deep shadows obscure fine detail, while views without damage show how often a model produces false positives.</p>
-  <p class="dataset-takeaway">Together, these conditions make <a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> a demanding benchmark for evaluating whether automated UAS-assisted bridge inspection is ready for practical deployment.</p>
-</div>
-<div class="capture-layout">
-  <figure class="capture-video" id="capture-video"><video controls playsinline preload="none" poster="assets/bridge-03.jpg" aria-label="Accelerated BR-03 inspection image sequence, without narration"><source src="assets/br03-capture.mp4" type="video/mp4">Your browser does not support this video. <a href="assets/br03-capture.mp4">Download the BR-03 image sequence.</a></video><figcaption>BR-03 inspection sequence</figcaption></figure>
-  <figure class="dataset-reconstruction"><div class="bridge-reconstruction-crop"><img src="assets/bridge-reconstruction.jpg" width="1500" height="790" alt="Textured bridge reconstruction surrounded by calibrated camera positions" loading="lazy"></div><figcaption>Images are registered to a common 3D scene.</figcaption></figure>
-</div>
-<section class="damage-targets" aria-labelledby="damage-targets-title">
-<h3 id="damage-targets-title">Exposed rebar targets</h3>
-<div class="damage-target-grid">
-<figure><img src="assets/damage-targets/short-segment.png?v=native-red" width="220" height="120" alt="A tiny exposed reinforcing bar outlined in red on a concrete surface" loading="lazy"><figcaption>Tiny exposed rebars</figcaption></figure>
-<figure><img src="assets/damage-targets/protruding-bar.png?v=native-red" width="269" height="147" alt="A bent reinforcing bar outlined in red as it protrudes from broken concrete" loading="lazy"><figcaption>Protruding bent bar</figcaption></figure>
-<figure><img src="assets/damage-targets/beam-edge.png?v=native-red" width="1298" height="713" alt="An irregular exposed rebar patch outlined in red along a concrete beam edge" loading="lazy"><figcaption>Patches with complex geometry</figcaption></figure>
-<figure><img src="assets/damage-targets/spalled-patch.png?v=native-red" width="644" height="353" alt="Exposed bars outlined in red amid spalled concrete and white deposits" loading="lazy"><figcaption>Bars with efflorescence and other co-occurring damage types</figcaption></figure>
-</div>
-</section>
-<div class="bridge-grid" aria-label="The five bridges and their data splits">
-<figure><img src="assets/bridge-01.jpg" width="1800" height="1349" alt="UAS view of bridge BR-01" loading="lazy"><figcaption><span><b>BR-01</b><strong>7,469</strong> images</span><small>Train + validation</small></figcaption></figure>
-<figure><img src="assets/bridge-02.jpg" width="1800" height="1349" alt="UAS view of bridge BR-02" loading="lazy"><figcaption><span><b>BR-02</b><strong>4,353</strong> images</span><small>Train + validation</small></figcaption></figure>
-<figure><img src="assets/bridge-03.jpg" width="1800" height="1349" alt="UAS view of bridge BR-03" loading="lazy"><figcaption><span><b>BR-03</b><strong>5,148</strong> images</span><small>Train + validation</small></figcaption></figure>
-<figure><img src="assets/bridge-04.jpg" width="1800" height="1349" alt="UAS view of bridge BR-04" loading="lazy"><figcaption><span><b>BR-04</b><strong>2,760</strong> images</span><small class="validation-tag">Validation only</small></figcaption></figure>
-<figure><img src="assets/bridge-05.jpg" width="1800" height="1349" alt="UAS view of BR-05" loading="lazy"><figcaption><span><b>BR-05</b><strong>2,329</strong> images</span><small class="test-tag">Test</small></figcaption></figure>
-</div><p class="dark-note">BR-01–03 are split by physical 3D damage groups, with opposite-partition regions masked in shared images. BR-04 and BR-05 provide separate validation and test bridges.</p>
-</div></section>
   <section class="board-panel moderation-panel" id="moderation" aria-labelledby="moderation-title" hidden>
     <h2 id="moderation-title">Manage benchmark submissions</h2>
     <p><a href="#leaderboard">Back to leaderboard</a></p>
@@ -478,6 +450,34 @@ python 2DSubmissionZipper.py</code></pre>
 </table></div>
 </details>
   </section>
+<section class="dataset-section" id="dataset" aria-labelledby="dataset-title"><div class="section-wrap">
+<div class="section-heading light">
+  <h2 id="dataset-title">Full UAS-based bridge inspection dataset</h2>
+  <p>Complete, registered UAS inspections cover five reinforced-concrete canal bridges. Flight paths follow the whole structure, so defects often appear far from the centre of the frame or at steep viewing angles.</p>
+  <p>Compared with datasets of selected damage images, full inspections make detection harder. Exposed rebar can occupy a tiny fraction of a 20-megapixel frame. Frequent overexposure and deep shadows obscure fine detail, while views without damage show how often a model produces false positives.</p>
+  <p class="dataset-takeaway">Together, these conditions make <a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> a demanding benchmark for evaluating whether automated UAS-assisted bridge inspection is ready for practical deployment.</p>
+</div>
+<div class="capture-layout">
+  <figure class="capture-video" id="capture-video"><video controls playsinline preload="none" poster="assets/bridge-03.jpg" aria-label="Accelerated BR-03 inspection image sequence, without narration"><source src="assets/br03-capture.mp4" type="video/mp4">Your browser does not support this video. <a href="assets/br03-capture.mp4">Download the BR-03 image sequence.</a></video><figcaption>BR-03 inspection sequence</figcaption></figure>
+  <figure class="dataset-reconstruction"><div class="bridge-reconstruction-crop"><img src="assets/bridge-reconstruction.jpg" width="1500" height="790" alt="Textured bridge reconstruction surrounded by calibrated camera positions" loading="lazy"></div><figcaption>Images are registered to a common 3D scene.</figcaption></figure>
+</div>
+<section class="damage-targets" aria-labelledby="damage-targets-title">
+<h3 id="damage-targets-title">Exposed rebar targets</h3>
+<div class="damage-target-grid">
+<figure><img src="assets/damage-targets/short-segment.png?v=native-red" width="220" height="120" alt="A tiny exposed reinforcing bar outlined in red on a concrete surface" loading="lazy"><figcaption>Tiny exposed rebars</figcaption></figure>
+<figure><img src="assets/damage-targets/protruding-bar.png?v=native-red" width="269" height="147" alt="A bent reinforcing bar outlined in red as it protrudes from broken concrete" loading="lazy"><figcaption>Protruding bent bar</figcaption></figure>
+<figure><img src="assets/damage-targets/beam-edge.png?v=native-red" width="1298" height="713" alt="An irregular exposed rebar patch outlined in red along a concrete beam edge" loading="lazy"><figcaption>Patches with complex geometry</figcaption></figure>
+<figure><img src="assets/damage-targets/spalled-patch.png?v=native-red" width="644" height="353" alt="Exposed bars outlined in red amid spalled concrete and white deposits" loading="lazy"><figcaption>Bars with efflorescence and other co-occurring damage types</figcaption></figure>
+</div>
+</section>
+<div class="bridge-grid" aria-label="The five bridges and their data splits">
+<figure><img src="assets/bridge-01.jpg" width="1800" height="1349" alt="UAS view of bridge BR-01" loading="lazy"><figcaption><span><b>BR-01</b><strong>7,469</strong> images</span><small>Train + validation</small></figcaption></figure>
+<figure><img src="assets/bridge-02.jpg" width="1800" height="1349" alt="UAS view of bridge BR-02" loading="lazy"><figcaption><span><b>BR-02</b><strong>4,353</strong> images</span><small>Train + validation</small></figcaption></figure>
+<figure><img src="assets/bridge-03.jpg" width="1800" height="1349" alt="UAS view of bridge BR-03" loading="lazy"><figcaption><span><b>BR-03</b><strong>5,148</strong> images</span><small>Train + validation</small></figcaption></figure>
+<figure><img src="assets/bridge-04.jpg" width="1800" height="1349" alt="UAS view of bridge BR-04" loading="lazy"><figcaption><span><b>BR-04</b><strong>2,760</strong> images</span><small class="validation-tag">Validation only</small></figcaption></figure>
+<figure><img src="assets/bridge-05.jpg" width="1800" height="1349" alt="UAS view of BR-05" loading="lazy"><figcaption><span><b>BR-05</b><strong>2,329</strong> images</span><small class="test-tag">Test</small></figcaption></figure>
+</div><p class="dark-note">BR-01–03 are split by physical 3D damage groups, with opposite-partition regions masked in shared images. BR-04 and BR-05 provide separate validation and test bridges.</p>
+</div></section>
   <section class="collaboration-cta" aria-labelledby="collaborate-ubid">
     <h2 id="collaborate-ubid">Help build the next dataset release</h2>
     <p>This release focuses on exposed rebar. We welcome inspection teams and researchers to help grow it into the largest community-managed dataset of real UAS bridge inspections for training and evaluation under field conditions. Our goal is a revised, co-authored full paper for WACV 2028.</p>
