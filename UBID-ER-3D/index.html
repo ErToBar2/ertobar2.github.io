@@ -5,8 +5,9 @@
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00407a"><meta name="referrer" content="strict-origin">
 <meta name="description" content="Labell3D and UBID-ER-3D: geometry-assisted annotation, comprehensive UAS bridge imagery, and linked 2D–3D evaluation. Accepted at WACV 2027.">
 <title>Labell3D × UBID-ER-3D · WACV 2027</title>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-runs-7">
-<script src="assets/site-config.js?v=br05-6" defer></script><script src="assets/main.js?v=br05-sequential" defer></script><script src="assets/leaderboard-charts.js?v=br05-upload" defer></script><script src="assets/run-history.js?v=br05-runs-7" defer></script><script src="assets/leaderboard.js?v=br05-runs-7" defer></script><script src="assets/benchmark.js?v=br05-runs-7" defer></script>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="assets/bridge-demo.css"><link rel="stylesheet" href="assets/project.css?v=br05-compare-8">
+<link rel="stylesheet" href="assets/leaderboard-plot.css?v=br05-compare-8"><link rel="stylesheet" href="assets/run-merge.css?v=br05-compare-8">
+<script src="assets/site-config.js?v=br05-7" defer></script><script src="assets/main.js?v=br05-sequential" defer></script><script src="assets/leaderboard-charts.js?v=br05-compare-8" defer></script><script src="assets/standings.js?v=br05-compare-8" defer></script><script src="assets/run-history.js?v=br05-compare-8" defer></script><script src="assets/leaderboard.js?v=br05-compare-8" defer></script><script src="assets/benchmark.js?v=br05-compare-8" defer></script>
 <link rel="canonical" href="https://ertobar2.github.io/UBID-ER-3D/">
 </head>
 <body>
@@ -45,7 +46,7 @@
     <a class="resource-pill" href="ETB_UBID-ER-3D_WACV2027.pdf" data-resource="paper"><svg aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
     <a class="resource-pill" href="https://youtu.be/QB0ijfZe1L8" data-resource="video"><svg aria-hidden="true"><use href="#i-video"/></svg>Video</a>
     <a class="resource-pill" href="https://doi.org/10.48804/V7O2ED" data-resource="dataset" data-traffic="dataset_click"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Download UBID-ER-<span class="project-3d">3D</span></span></a>
-    <a class="resource-pill" href="https://github.com/ErToBar2/Labell3D_v0.9.5/tree/v0.9.5-br05.6" data-resource="code" data-traffic="labell3d_click"><svg aria-hidden="true"><use href="#i-code"/></svg><span>Labell<span class="project-3d">3D</span> 0.9.5 on GitHub</span></a>
+    <a class="resource-pill" href="https://github.com/ErToBar2/Labell3D_v0.9.5/tree/v0.9.5-br05.7" data-resource="code" data-traffic="labell3d_click"><svg aria-hidden="true"><use href="#i-code"/></svg><span>Labell<span class="project-3d">3D</span> 0.9.5 on GitHub</span></a>
     <a class="resource-pill" href="#top" data-resource="supplement" data-optional-resource hidden><svg aria-hidden="true"><use href="#i-layers"/></svg>Supplement</a>
   </div>
 </div>
@@ -195,28 +196,69 @@
     <figcaption><a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> contains 22,059 registered images of five reinforced-concrete bridges, with calibrated cameras, textured meshes, and exposed-rebar labels. The benchmark uses all 2,329 images from the BR-05 test bridge, including views without target damage, and scores predictions in the original images and on the reconstructed surface.</figcaption>
   </figure>
   <section class="board-section hero-board" id="leaderboard" aria-labelledby="leaderboard-title">
-    <div class="section-heading"><h2 id="leaderboard-title">Benchmark leaderboard</h2><p>Results on the <a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> BR-05 test bridge.</p></div>
-    <div id="results" class="board-comparison">
-      <h3 id="leaderboard-chart-title" aria-live="polite">Segmentation performance</h3>
-      <div class="board-carousel" role="group" aria-label="Leaderboard charts" aria-describedby="leaderboard-chart-title">
-        <button type="button" class="board-rotate" id="leaderboard-chart-prev" aria-label="Previous chart: instance segmentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-        <div class="board-chart-pair" id="leaderboard-chart-pair">
-          <section class="board-chart-panel" aria-labelledby="leaderboard-2d-title"><h4 id="leaderboard-2d-title">2D performance</h4><div id="leaderboard-2d-chart"></div></section>
-          <section class="board-chart-panel" aria-labelledby="leaderboard-3d-title"><h4 id="leaderboard-3d-title">3D performance</h4><div id="leaderboard-3d-chart"></div></section>
-        </div>
-        <button type="button" class="board-rotate" id="leaderboard-chart-next" aria-label="Next chart: instance segmentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-      </div>
-      <div class="board-chart-legend" id="leaderboard-chart-legend" aria-label="Segmentation metrics"></div>
-      <p class="board-chart-description" id="leaderboard-chart-description" hidden></p>
-      <div class="board-chart-tooltip" id="leaderboard-chart-tooltip" role="tooltip" hidden></div>
+    <div class="section-heading"><h2 id="leaderboard-title">Exposed Rebar Segmentation Challenge 2027</h2><p>Results on the <a href="#hero-ubid">UBID-ER-<span class="project-3d">3D</span></a> BR-05 test bridge.</p></div>
+    <div class="standings-message" id="standings-message" role="status">
+      <span id="leaderboard-status">Loading published results…</span>
+      <button class="board-button" id="standings-retry" type="button" hidden>Retry</button>
     </div>
-    <p id="leaderboard-status" role="status" hidden></p>
-    <div class="table-scroll board-table" tabindex="0" role="region" aria-label="Scrollable leaderboard table"><table>
-      <colgroup span="2"></colgroup><colgroup span="8"></colgroup><colgroup span="8"></colgroup>
-      <thead><tr><th rowspan="2" scope="col">Model</th><th rowspan="2" scope="col">Submitter</th><th colspan="8" scope="colgroup">2D performance</th><th colspan="8" scope="colgroup">3D performance</th></tr>
-      <tr><th scope="col">Dice</th><th scope="col">IoU</th><th scope="col">Precision</th><th scope="col">Recall</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.01</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.25</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.50</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.90</th><th scope="col">Dice</th><th scope="col">IoU</th><th scope="col">Precision</th><th scope="col">Recall</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.01</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.25</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.50</th><th class="board-match-heading" scope="col">Matches at<br>IoU 0.90</th></tr></thead>
-      <tbody id="leaderboard-body"><tr><td colspan="18">Enable JavaScript to view the benchmark scores.</td></tr></tbody>
-    </table></div>
+    <div id="standings-loading" aria-hidden="true"><div></div><div></div><div></div></div>
+    <div id="standings-view" hidden>
+      <div class="standings-tools" id="standings-tools">
+        <label class="standings-search">Find a run<input id="standings-search" type="search" placeholder="Model, submitter or affiliation" maxlength="160" autocomplete="off"></label>
+        <label>Tracks<select id="standings-tracks">
+          <option value="all">All runs</option><option value="2d">With 2D</option><option value="3d">With 3D</option><option value="both">Both tracks</option>
+        </select></label>
+        <label>Sort by<select id="standings-order">
+          <option value="rank">Best rank</option><option value="0/dice">2D Dice</option><option value="1/dice">3D Dice</option>
+          <option value="0/iou">2D IoU</option><option value="1/iou">3D IoU</option>
+          <option value="date">Published</option><option value="model">Model</option><option value="submitter">Submitter</option>
+        </select></label>
+        <button type="button" id="standings-direction" class="board-button" aria-label="Reverse sort order">↑</button>
+        <button type="button" id="standings-refresh" class="board-button">Refresh</button>
+      </div>
+      <div class="standings-scope">
+        <span id="standings-range" role="status"></span>
+        <button type="button" class="board-button" id="standings-reset" hidden>Clear filters</button>
+        <div class="standings-pages" id="standings-pages" hidden>
+          <button type="button" class="board-button" id="standings-prev" aria-label="Previous results page">←</button>
+          <label>Page <select id="standings-page"></select> <span id="standings-total"></span></label>
+          <button type="button" class="board-button" id="standings-next" aria-label="Next results page">→</button>
+        </div>
+      </div>
+      <div id="results" class="board-comparison">
+        <h3 id="leaderboard-chart-title" aria-live="polite">Segmentation performance</h3>
+        <div class="board-chart-legend" id="leaderboard-chart-legend" aria-label="Segmentation metrics"></div>
+        <div class="board-carousel" role="group" aria-label="Leaderboard charts" aria-describedby="leaderboard-chart-title">
+          <div class="board-chart-pair" id="leaderboard-chart-pair"></div>
+        </div>
+        <p class="board-chart-description" id="leaderboard-chart-description" hidden></p>
+        <div class="board-chart-tooltip" id="leaderboard-chart-tooltip" role="tooltip" hidden></div>
+      </div>
+      <div class="standings-detail">
+        <h3>Results table</h3>
+        <div role="group" aria-label="Table metrics">
+          <button type="button" data-standings-mode="segmentation" aria-pressed="true">Segmentation</button>
+          <button type="button" data-standings-mode="instance" aria-pressed="false">Instance matches</button>
+        </div>
+      </div>
+      <p class="board-note" id="standings-hint">Select up to five runs across pages to compare them with the baseline.</p>
+      <div id="standings-selection" hidden>
+        <span id="standings-chosen"></span>
+        <button type="button" class="board-button" id="standings-compare">Compare selected</button>
+        <button type="button" class="board-button" id="standings-clear">Clear selection</button>
+      </div>
+      <div class="table-scroll board-table" tabindex="0" role="region" aria-label="Scrollable leaderboard table">
+        <table>
+          <thead id="standings-columns"></thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+      <div id="standings-bottom" hidden>
+        <button class="board-button" id="standings-back" type="button">← Previous</button>
+        <span id="standings-page-note"></span>
+        <button class="board-button" id="standings-forward" type="button">Next →</button>
+      </div>
+    </div>
   </section>
 <details class="benchmark-section hero-benchmark" id="benchmark">
 <summary>Submit performance</summary>
@@ -228,19 +270,20 @@
   <figure class="benchmark-layout"><figcaption>Create a workspace folder like:</figcaption><pre><code>MyModel\
 ├── masks\  or  masks.zip
 ├── <a download href="assets/benchmark/2DSubmissionZipper.py?v=br05-6">2DSubmissionZipper.py</a>
-├── <a download href="assets/benchmark/Submit3D.py?v=br05-6">Submit3D.py</a>
-├── Standalone\Labell3D-0.9.5\
-├── BR-05\
+├── <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-7" data-traffic="benchmark_zip_click" title="Download the complete Labell3D ZIP">Submit3D.cmd</a>
+├── <a download href="assets/benchmark/Submit3D.py?v=br05-7">Submit3D.py</a>
+├── Standalone\<a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-7" data-traffic="benchmark_zip_click">Labell3D-0.9.5\</a>
+├── <a href="https://doi.org/10.48804/V7O2ED" data-traffic="dataset_click">BR-05\</a>  <span class="tree-note">→ Change View → Show Tree, download and unpack both BR-05-part001.zip and BR-05-part002.zip</span>
 │   ├── 1_images\
 │   ├── 2_cameras\
 │   └── 3_model\
 ├── <span>Submission_MyModelbr05-2d.zip</span>
 └── <span>Submission_MyModelbr05-3d.zip</span></code></pre></figure>
-  <p>The last two files are outputs named after your workspace. For large 3D runs, use an SSD if possible. Inputs can stay elsewhere. Open PowerShell in your workspace to run the commands below.</p>
+  <p>The last two files are outputs named after your workspace.</p>
   <ol class="benchmark-preparation-steps">
     <li>
       <h3 id="prepare-2d-title">Submit <span class="project-3d">2D</span> predictions</h3>
-      <p>Upload a ZIP of single-channel binary PNG masks. Keep each photo’s original filename and dimensions, changing the extension to <code>.png</code>. Use 0 for background and 1 or 255 for rebar. You can omit empty masks in both tracks.</p>
+      <p>Upload a ZIP of single-channel binary PNG masks. Keep each photo’s original filename and dimensions. Use 0 for background and 1 or 255 for rebar.</p>
       <p>Optionally, use <a download href="assets/benchmark/2DSubmissionZipper.py?v=br05-6">2DSubmissionZipper</a> to check a folder or ZIP, fix common formatting issues and create a submission ZIP.</p>
       <pre class="benchmark-command"><code>python -m pip install numpy Pillow
 python 2DSubmissionZipper.py</code></pre>
@@ -248,16 +291,17 @@ python 2DSubmissionZipper.py</code></pre>
     <li>
       <h3 id="prepare-3d-title">Submit <span class="project-3d">3D</span> predictions</h3>
       <p>In the <a href="https://doi.org/10.48804/V7O2ED" data-traffic="dataset_click">dataset repository</a>, choose <strong>Change View → Tree → BR-05</strong>. Download both ZIPs and extract them into one <code>BR-05</code> folder.</p>
-      <p>Extract the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-6" data-traffic="benchmark_zip_click">Labell3D 0.9.5 benchmark build</a> in your workspace. Run the included launcher to project and aggregate the predictions. You’ll need Windows, 64-bit Python 3.12 and a GPU with OpenGL 4.3 support.</p>
-      <pre class="benchmark-command"><code>python Submit3D.py</code></pre>
+      <p>Extract the <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip?v=br05-7" data-traffic="benchmark_zip_click">Labell3D 0.9.5 benchmark build</a> into your workspace. On Windows, run this command in PowerShell from the folder containing <code>Submit3D.cmd</code>. You’ll need an OpenGL 4.3 GPU and internet access for first setup.</p>
+      <pre class="benchmark-command"><code>.\Submit3D.cmd</code></pre>
+      <p>If 64-bit Python 3.12 is missing, type <strong>Y</strong> to install it for your account using WinGet. Press <strong>Enter</strong> to skip and <a href="https://www.python.org/downloads/release/python-31210/">install it manually</a>. Other Python versions can stay installed.</p>
       <p>Confirm the paths to your dataset and masks. You can also use your 2D submission ZIP. Open the progress link at any time. Labell3D saves a lightweight <code>Submission_MyModelbr05-3d.zip</code> alongside your 2D ZIP.</p>
-      <p><em>To review a completed run, use <code>python Submit3D.py --review</code> and choose <strong>Process → Review and export 3D… → Export reviewed 3D ZIP</strong>. This separate ZIP records your filters and manual exclusions. Choose <strong>Export original 3D ZIP</strong> for the unedited result.</em></p>
+      <p><em>To review a completed run, use <code>.\Submit3D.cmd --review</code> and choose <strong>Process → Review and export 3D… → Export reviewed 3D ZIP</strong>. This separate ZIP records your filters and manual exclusions. Choose <strong>Export original 3D ZIP</strong> for the unedited result.</em></p>
       <p>Using a custom projection pipeline? Match the <a download href="assets/benchmark/br05-3d-example.zip?v=br05-6">example 3D submission ZIP</a> and follow the <a href="assets/benchmark/submission-format.md?v=br05-runs-7">submission format</a> with the <a download href="assets/benchmark/br05-3d-grid.zip">BR-05 grid</a>.</p>
     </li>
   </ol>
   <details class="benchmark-resources">
     <summary>Reference files</summary>
-    <p><a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list</a> · <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip.sha256?v=br05-6">Labell3D checksum</a></p>
+    <p><a download href="assets/benchmark/br05-frames.json" id="benchmark-frame-list">BR-05 frame list</a> · <a download href="assets/benchmark/Labell3D-0.9.5-br05.zip.sha256?v=br05-7">Labell3D checksum</a></p>
   </details>
 </details>
 <div id="benchmark-login" class="run-login" hidden>

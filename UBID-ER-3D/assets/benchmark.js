@@ -229,8 +229,9 @@
 
   async function initialize() {
     status.textContent = "Connecting to the scorer…";
+    document.dispatchEvent(new Event("benchmark:connecting"));
     try {
-      const response = await fetch(`${endpoint}/api/v1/benchmark`, {
+      const response = await fetch(`${endpoint}/api/v1/benchmark?standings=true`, {
         signal: AbortSignal.timeout(45000)
       });
       if (!response.ok) throw new Error("Benchmark unavailable");
@@ -509,6 +510,7 @@
       renderUploads();
       document.dispatchEvent(new CustomEvent("benchmark:ready", {detail: benchmark}));
     } catch {
+      document.dispatchEvent(new Event("benchmark:unavailable"));
       status.textContent = "The scorer is temporarily unavailable.";
       retry.hidden = false;
       started = false;

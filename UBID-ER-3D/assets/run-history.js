@@ -1,5 +1,5 @@
 /* Account-owned submissions. Public run IDs are labels, never authorization. */
-window.createSubmissionHistory = ({api, get, node, percentage, review, changed}) => {
+window.createSubmissionHistory = ({api, get, node, percentage, review, changed, canMerge = () => false, merged}) => {
   const panel = get("run-history");
   const status = get("run-status");
   const table = get("run-rows");
@@ -67,6 +67,168 @@ window.createSubmissionHistory = ({api, get, node, percentage, review, changed})
     return button;
   }
 
+  // Pairing public records is separate from uploading a missing track.
+  const mergeHint = node("span", " Already published both separately? Choose Merge to put them on one row.");
+  mergeHint.hidden = true;
+  get("run-intro").append(mergeHint);
+  let mergeDialog;
+  let candidates = [];
+  const track = run => run.scores[0].score.track;
+  const dimension = run => track(run) === "3d" ? "3D" : "2D";
+  const dice = run => percentage.format(run.scores[0].score.dice);
+  const eligible = run => run.active && run.status === "published" && run.attach_to &&
+    run.merge_revision && run.scores.length === 1 && ["2d-test", "3d"].includes(track(run));
+
+  function openMerge(source) {
+    if (mergeDialog || !loaded || loading || scoring || publishing || reviewing || !canMerge()) return;
+    const matches = candidates.filter(other => track(other) !== track(source));
+    if (!matches.length) return;
+    const dialog = node("dialog");
+    mergeDialog = dialog;
+    dialog.id = "run-merge";
+    dialog.setAttribute("aria-labelledby", "merge-title");
+    dialog.setAttribute("aria-describedby", "merge-note");
+    // All user-provided data is added below as text, never in markup.
+    dialog.innerHTML = `
+      <h2 id="merge-title">Merge published runs</h2>
+      <p id="merge-note">Only merge scores from the same model run. Both scores, ranks and publication dates stay unchanged. This merge is permanent.</p>
+      <label id="merge-label" for="merge-counterpart"></label>
+      <select id="merge-counterpart" autofocus></select>
+      <fieldset id="merge-choices"><legend>Which run ID and public details should both scores use?</legend>
+        <div id="merge-options"></div>
+      </fieldset>
+      <details id="merge-differences" hidden><summary></summary><dl></dl></details>
+      <div id="merge-preview" aria-live="polite"></div>
+      <p id="merge-error" role="alert"></p>
+      <div class="merge-actions">
+        <button type="button" class="board-button" id="merge-cancel">Cancel</button>
+        <button type="button" class="dialog-done" id="merge-confirm" disabled>Merge into one row</button>
+      </div>`;
+    panel.append(dialog);
+    const select = get("merge-counterpart");
+    const options = get("merge-options");
+    const differences = get("merge-differences");
+    const preview = get("merge-preview");
+    const submit = get("merge-confirm");
+    const cancel = get("merge-cancel");
+    const error = get("merge-error");
+    const selectedOther = () => matches.find(run => run.attach_to === select.value);
+    const keepSource = () => options.querySelector("input:checked").value === source.attach_to;
+    const labels = {
+      model_name: "Model", model_version: "Version", display_name: "Submitter", affiliation: "Affiliation",
+      architecture: "Architecture and training", availability: "Availability", code_url: "Code",
+      weights_url: "Weights", paper_url: "Paper", contact_url: "Contact URL", contact_email: "Contact email"
+    };
+    let saving = false;
+    get("merge-label").textContent = "Choose the published " + missing(source) + " run to merge with " +
+      name(source) + " · " + shortId(source);
+    select.add(new Option("Select a " + missing(source) + " run", ""));
+    for (const other of matches) {
+      select.add(new Option(name(other) + " · " + shortId(other) + " · " + dice(other) +
+        " Dice · " + date.format(new Date(other.updated_at)), other.attach_to));
+    }
+    if (matches.length === 1) select.selectedIndex = 1;
+
+    function updatePreview() {
+      const other = selectedOther();
+      preview.hidden = !other;
+      if (!other) return;
+      const keep = keepSource() ? source : other;
+      const ordered = track(source) === "2d-test" ? [source, other] : [other, source];
+      preview.replaceChildren(node("strong", name(keep) + " · " + shortId(keep)),
+        node("span", keep.metadata.display_name),
+        node("span", ordered.map(run => dimension(run) + " Dice " + dice(run)).join("  ·  ")));
+    }
+
+    function compare() {
+      const other = selectedOther();
+      submit.disabled = !other;
+      get("merge-choices").hidden = !other;
+      options.replaceChildren();
+      differences.hidden = true;
+      differences.open = false;
+      if (other) {
+        const pair = track(source) === "2d-test" ? [source, other] : [other, source];
+        for (const run of pair) {
+          const label = node("label");
+          const radio = node("input");
+          radio.type = "radio";
+          radio.name = "merge-keep";
+          radio.value = run.attach_to;
+          radio.checked = run === source;
+          radio.addEventListener("change", updatePreview);
+          const details = node("span");
+          details.append(node("strong", dimension(run) + " · " + dice(run) + " Dice"),
+            node("b", name(run)), node("span", run.metadata.display_name),
+            node("code", shortId(run)), node("small", date.format(new Date(run.updated_at))));
+          label.append(radio, details);
+          options.append(label);
+        }
+        const list = differences.querySelector("dl");
+        list.replaceChildren();
+        const diff = Object.keys(labels).filter(key => (source.metadata[key] || "") !== (other.metadata[key] || ""));
+        for (const key of diff) {
+          const values = node("dd");
+          for (const run of pair) values.append(node("span", dimension(run) + " · " + (run.metadata[key] || "None")));
+          list.append(node("dt", labels[key]), values);
+        }
+        differences.hidden = !diff.length;
+        differences.querySelector("summary").textContent = "Compare public details (" + diff.length +
+          (diff.length === 1 ? " difference)" : " differences)");
+      }
+      updatePreview();
+    }
+
+    select.addEventListener("change", compare);
+    compare();
+    cancel.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("cancel", event => { if (saving) event.preventDefault(); });
+    dialog.addEventListener("close", () => {
+      if (mergeDialog === dialog) mergeDialog = undefined;
+      dialog.remove();
+    });
+    submit.addEventListener("click", async () => {
+      const other = selectedOther();
+      if (!other || saving) return;
+      const [keep, add] = keepSource() ? [source, other] : [other, source];
+      saving = true;
+      submit.disabled = cancel.disabled = select.disabled = get("merge-choices").disabled = true;
+      submit.textContent = "Merging…";
+      let result;
+      try {
+        result = await api("/leaderboard/merge", {authenticated: true, body: {
+          keep_id: keep.attach_to, add_id: add.attach_to, confirm: true,
+          keep_revision: keep.merge_revision, add_revision: add.merge_revision
+        }});
+      } catch (reason) {
+        saving = false;
+        error.textContent = reason.message + " Close this dialog and refresh your submissions before trying again.";
+        cancel.disabled = false;
+        cancel.textContent = "Close";
+        submit.hidden = true;
+        cancel.focus();
+        return;
+      }
+      if (!dialog.open) return;
+      dialog.close();
+      if ([keep.attach_to, add.attach_to].includes(selection)) selection = "";
+      changed();
+      const reload = get("run-reload");
+      reload.focus({preventScroll: true});
+      const refreshed = await Promise.allSettled([refresh(), merged(result)]);
+      if (panel.hidden || !loaded) return;
+      status.textContent = "Merged both scores into run " + shortId(keep) + ". ";
+      if (refreshed[1].status === "rejected") {
+        status.append("Reload the page for the updated leaderboard.");
+      } else {
+        const link = node("a", "View leaderboard");
+        link.href = "#leaderboard";
+        status.append(link);
+      }
+    });
+    dialog.showModal();
+  }
+
   function rowFor(run) {
     const row = node("tr");
     row.className = !run.active ? "run-inactive" : selection && selection === run.attach_to ? "run-selected" : "";
@@ -103,6 +265,12 @@ window.createSubmissionHistory = ({api, get, node, percentage, review, changed})
         destination.focus({preventScroll: true});
       });
       btn.setAttribute("aria-pressed", String(current));
+      actions.append(btn);
+    }
+    if (eligible(run) && !mergeHint.hidden) {
+      const btn = action("Merge", run, () => openMerge(run));
+      btn.disabled ||= scoring || loading || !loaded;
+      btn.setAttribute("aria-haspopup", "dialog");
       actions.append(btn);
     }
     if (run.active && run.status === "private") {
@@ -153,6 +321,8 @@ window.createSubmissionHistory = ({api, get, node, percentage, review, changed})
   }
 
   function render() {
+    candidates = canMerge() ? runs.filter(eligible) : [];
+    mergeHint.hidden = new Set(candidates.map(track)).size !== 2;
     get("run-count").textContent = runs.length ? "(" + runs.length + ")" : "";
     get("run-list").hidden = get("run-intro").hidden = !runs.length;
     get("run-signout").disabled = publishing || scoring;
@@ -238,6 +408,7 @@ window.createSubmissionHistory = ({api, get, node, percentage, review, changed})
   return {
     selected, ready, refresh,
     setAccount(account) {
+      mergeDialog?.close();
       request++;
       runs = [];
       scores = undefined;

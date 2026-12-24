@@ -89,6 +89,10 @@
   const loginMessage = get("benchmark-auth-status");
   const historyView = window.createSubmissionHistory({
     api, node, get, percentage,
+    canMerge: () => Boolean(config?.published_merge_supported),
+    async merged(result) {
+      await Promise.all([refreshPublic(result.entries[0].id), minePanel.open && refreshMine(), adminPanel.open && refreshAdmin()]);
+    },
     changed(reset = true) {
       if (reset) publishConsent.checked = false;
       updatePublicationForm();
@@ -362,7 +366,7 @@
     return comparisons.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   }
 
-  function renderTable(comparisons) {
+  function renderTable(comparisons, mode) {
     const body = document.createDocumentFragment();
     for (const comparison of comparisons) {
       const {id, entries: pair} = comparison;
@@ -387,26 +391,28 @@
         const ranks = pair.flatMap((item, index) => item ? [`${index === 0 ? "2D" : "3D"} #${item.rank}`] : []);
         model.append(node("small", ranks.join(" · ")));
         const access = availability[metadata.availability];
-        if (access) model.append(node("small", access));
+        if (access) model.append(node("small", access === "Private" ? "Private model" : access));
       }
       row.append(model, author);
       pair.forEach((result, index) => {
         const score = result?.score;
-        for (const [metricIndex, key] of metricNames.entries()) {
+        if (mode === "segmentation") for (const [metricIndex, key] of metricNames.entries()) {
           const metric = cell(Number.isFinite(score?.[key]) ? percentage.format(score[key]) : "—");
           metric.dataset.scoreKey = `${index}/${key}`;
+          metric.dataset.heading = (index === 0 ? "2D " : "3D ") + ["Dice", "IoU", "Precision", "Recall"][metricIndex];
           if (!result) metric.title = `No ${index === 0 ? "2D" : "3D"} result`;
           if (!metricIndex) metric.className = "board-track-start";
           row.append(metric);
         }
-        for (const cutoff of cutoffs) {
+        if (mode === "instance") for (const cutoff of cutoffs) {
           const found = score?.instance_detection?.[cutoff]?.found;
           const total = score?.reference_instances;
           const match = Number.isInteger(found) && total > 0;
           const count = cell(match ? `${found}/${total}` : "—");
           count.dataset.scoreKey = `${index}/${cutoff}`;
+          count.dataset.heading = (index === 0 ? "2D " : "3D ") + cutoff;
           if (match) count.append(node("small", percentage.format(found / total)));
-          count.className = "board-match-value";
+          count.className = "board-match-value" + (cutoff === cutoffs[0] ? " board-track-start" : "");
           row.append(count);
         }
       });
@@ -414,7 +420,7 @@
     }
     if (!comparisons.length) {
       const empty = cell("No benchmark scores available.");
-      empty.colSpan = 2 + 2 * (metricNames.length + cutoffs.length);
+      empty.colSpan = 10;
       const row = node("tr");
       row.append(empty);
       body.append(row);
@@ -422,28 +428,97 @@
     tableBody.replaceChildren(body);
   }
 
-  function render() {
-    const comparisons = compareTracks();
-    renderTable(comparisons);
-    renderCharts(comparisons);
+  const renderStandings = window.createStandings({get, node, renderTable, renderCharts, metricNames, cutoffs});
+  const snapshotKey = "ubid.public-standings.v1." + endpoint;
+  const snapshotLifetime = 120000;
+  let loadedAt = 0;
+  let inFlight = false;
+  function message(text, retry = false) {
+    get("standings-message").hidden = !text;
+    boardStatus.textContent = text;
+    get("standings-retry").hidden = !retry;
+    get("standings-refresh").disabled = inFlight;
+    get("standings-retry").disabled = inFlight;
   }
 
-  async function refreshPublic() {
-    const request = ++publicRequest;
-    const availableTracks = [...liveTracks];
-    const results = await Promise.allSettled(availableTracks.map(track => api(`/leaderboard?${new URLSearchParams({track})}`)));
-    if (request !== publicRequest) return;
-    results.forEach((result, index) => {
-      if (result.status !== "fulfilled") return;
-      const {reference, entries: rows} = result.value;
-      tracks.set(availableTracks[index], reference);
-      entries.set(availableTracks[index], rows);
-    });
-    const failure = results.some(result => result.status === "rejected");
-    boardStatus.textContent = failure ? "Some published results could not be loaded." : "";
-    boardStatus.hidden = !failure;
-    render();
+  function showPublic(results, timestamp = Date.now(), revealId) {
+    // Replace both tracks together. Never display a new track alongside stale entries.
+    const current = [...paperBaselines.keys()].filter(key => results?.[key]);
+    if (!current.length || current.some(key => !Array.isArray(results[key].entries) ||
+        results[key].reference?.id !== key || results[key].entries.some(row => row.score?.track !== key ||
+          !row.metadata?.model_name))) throw new Error("Missing leaderboard results.");
+    if ([...liveTracks].some(key => !current.includes(key))) throw new Error("Missing track.");
+    entries.clear();
+    for (const key of current) {
+      tracks.set(key, results[key].reference);
+      entries.set(key, results[key].entries);
+    }
+    renderStandings(compareTracks(), revealId);
+    loadedAt = timestamp;
   }
+
+  function acceptPublic(results, revealId) {
+    showPublic(results, Date.now(), revealId);
+    inFlight = false;
+    message("");
+    try { sessionStorage.setItem(snapshotKey, JSON.stringify({timestamp: loadedAt, results})); } catch {}
+  }
+
+  function failedPublic() {
+    inFlight = false;
+    if (!loadedAt || Date.now() - loadedAt > snapshotLifetime) {
+      entries.clear();
+      loadedAt = 0;
+      renderStandings(compareTracks());
+      message("Published results are unavailable. Only the paper baseline is shown.", true);
+      return;
+    }
+    message("Showing saved results. Could not check for updates.", true);
+  }
+
+  async function refreshPublic(revealId) {
+    const request = ++publicRequest;
+    inFlight = true;
+    message("Updating published results…");
+    try {
+      // The fallback keeps older standalone preview servers usable.
+      const result = await api("/leaderboard/overview").catch(async error => {
+        if (config?.published_merge_supported || !liveTracks.size) throw error;
+        return Object.fromEntries(await Promise.all([...liveTracks].map(async track =>
+          [track, await api("/leaderboard?track=" + track)])));
+      });
+      if (request === publicRequest) acceptPublic(result, revealId);
+    } catch {
+      if (request === publicRequest) failedPublic();
+    }
+  }
+
+  function startLoading() {
+    inFlight = true;
+    if (!loadedAt) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(snapshotKey));
+        const age = Date.now() - saved.timestamp;
+        if (age >= 0 && age < snapshotLifetime) showPublic(saved.results, saved.timestamp);
+        else sessionStorage.removeItem(snapshotKey);
+      } catch {}
+    }
+    message(loadedAt ? "Showing recent results while checking for updates…" : "Loading published results…");
+  }
+
+  function checkFreshness() {
+    if (!document.hidden && !get("hero-ubid").hidden && loadedAt &&
+        Date.now() - loadedAt > 30000 && !inFlight && config) void refreshPublic();
+  }
+  get("standings-refresh").addEventListener("click", () => refreshPublic());
+  get("standings-retry").addEventListener("click", () => {
+    if (!config) get("benchmark-retry").click();
+    else void refreshPublic();
+  });
+  document.addEventListener("visibilitychange", checkFreshness);
+  document.addEventListener("hero:change", checkFreshness);
+  document.addEventListener("benchmark:connecting", startLoading);
+  document.addEventListener("benchmark:unavailable", failedPublic);
 
   function actionButton(text, id, action) {
     const button = node("button", text);
@@ -515,7 +590,11 @@
   }
 
   document.addEventListener("benchmark:ready", async ({detail}) => {
-    if (!detail.leaderboard) return;
+    if (!detail.leaderboard) {
+      renderStandings(compareTracks());
+      message("Offline preview · Paper baseline only");
+      return;
+    }
     config = detail.leaderboard;
     for (const track of detail.tracks) {
       if (!paperBaselines.has(track.id)) continue;
@@ -524,7 +603,10 @@
     }
     document.querySelector("[data-live-leaderboard]").hidden = false;
     get("moderation-unavailable").hidden = true;
-    void refreshPublic();
+    if (detail.standings) {
+      try { acceptPublic(detail.standings); } catch { failedPublic(); }
+    } else if (detail.standings === null) failedPublic();
+    else void refreshPublic();
     try {
       await resumeSignIn();
     } catch (error) {
@@ -569,7 +651,7 @@
     }
   });
 
-  render();
+  if (!endpoint) { renderStandings(compareTracks()); message("Offline preview · Paper baseline only"); }
 
   document.addEventListener("benchmark:scoring", ({detail}) => {
     if (!config) return;
@@ -696,7 +778,7 @@
     updatePublicationForm();
     publishStatus.textContent = paired ? "Publishing both scores…" : "Publishing your score…";
     try {
-      await api("/leaderboard", {body: {...receipts, metadata, consent: consent === "on"}, authenticated: true});
+      const posted = await api("/leaderboard", {body: {...receipts, metadata, consent: consent === "on"}, authenticated: true});
       if (pendingScores === scores) {
         pendingScores = undefined;
         if (config.account_runs_supported) historyView.reset();
@@ -708,7 +790,7 @@
         publishStatus.replaceChildren(document.createTextNode(message), link);
         document.dispatchEvent(new Event("benchmark:published"));
       }
-      await Promise.all([refreshPublic(), historyView.refresh()]);
+      await Promise.all([refreshPublic(posted.entries?.[0]?.id || posted.id), historyView.refresh()]);
       if (minePanel.open) void refreshMine();
       if (adminPanel.open) void refreshAdmin();
     } catch (error) {

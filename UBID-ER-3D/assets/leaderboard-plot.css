@@ -1,0 +1,123 @@
+/* A chart page uses the same row order as the score table. */
+#leaderboard-chart-legend {
+  display: flex;
+  gap: .25rem;
+  margin: 0 auto .8rem;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  padding: .25rem;
+  border: 1px solid var(--ku-line);
+  border-radius: .6rem;
+  background: var(--ku-wash);
+}
+.plot-choice {
+  border: 0;
+  background: transparent;
+  color: #355875;
+  padding: .4rem .8rem;
+  border-radius: .38rem;
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 650;
+}
+.plot-choice:hover { background: #dfeefa; }
+.plot-choice[aria-pressed=true] { background: var(--ku-blue); color: white; }
+.plot-choice:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.board-comparison .board-carousel { display: block; perspective: none; }
+#leaderboard-chart-pair {
+  display: block;
+  background: white;
+  border: 1px solid var(--ku-line);
+  border-radius: .6rem;
+  overflow: hidden;
+  font-size: .87rem;
+  line-height: 1.32;
+}
+.plot-line {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, .74fr) repeat(2, minmax(0, 1fr));
+  gap: .35rem clamp(.8rem, 2vw, 1.5rem);
+  padding: .4rem clamp(.55rem, 1.3vw, 1rem);
+}
+.plot-head {
+  color: var(--ku-blue);
+  background: var(--ku-wash);
+  font-weight: 700;
+  padding-block: .65rem;
+}
+.plot-heading, .plot-missing { text-align: center; }
+.plot-row { border-top: 1px solid #e1ebf4; }
+.plot-model { min-width: 0; }
+.plot-model > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plot-model small { color: #536978; font-size: .78rem; }
+.plot-paper { background: #f5fafc; }
+.plot-row:has(.board-mark-active) { background: #edf5fe; }
+.plot-mark {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border-radius: .3rem;
+  display: grid;
+  align-items: center;
+  min-height: 2.1rem;
+  background: transparent;
+  color: #0e304d;
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.plot-mark.board-mark-active, .plot-mark:focus-visible { outline: 2px solid var(--ku-blue); outline-offset: 1px; }
+.plot-bar { grid-template-columns: minmax(0, 1fr) 4.6rem; padding-inline: .35rem; }
+.plot-rail { border-radius: 2px; height: .85rem; background: #e4ecf4; overflow: hidden; }
+.plot-rail span { display: block; height: 100%; background: var(--ku-blue); }
+.plot-bar:last-child .plot-rail span { background: #09766b; }
+.plot-value { text-align: right; }
+.plot-cutoffs {
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .24rem;
+  font-size: .81rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.plot-heading .plot-cutoffs { font-weight: 500; margin-top: .35rem; }
+.plot-mobile-track, .plot-head > .plot-cutoffs { display: none; }
+.plot-heat {
+  color: black;
+  background: #edf5fd;
+}
+.plot-heat-high { color: white; background: #00407a; }
+@supports (background: color-mix(in srgb, red, blue)) {
+  .plot-heat { background: color-mix(in srgb, #00407a var(--recall), #edf5fd); }
+}
+.plot-missing { color: #52667b; }
+@media (max-width: 850px) {
+  .plot-line { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .1rem .7rem; }
+  .plot-model { grid-column: 1 / -1; display: flex; align-items: baseline; gap: .5rem; }
+  .plot-model small { flex: 0 1 auto; }
+  .plot-model strong { flex: 0 0 auto; max-width: 67%; }
+  .plot-head .plot-model, .plot-instances .plot-heading { display: none; }
+  .plot-head > .plot-cutoffs { display: grid; }
+  .plot-cutoffs { grid-column: 1 / -1; grid-template-columns: 2rem repeat(4, minmax(0,1fr)); gap: .2rem; }
+  .plot-instances .plot-model { margin-bottom: .28rem; }
+  .plot-mobile-track { display: inline; }
+}
+@media (max-width: 540px) {
+  #leaderboard-chart-legend { gap: .1rem; }
+  .plot-choice { font-size: .81rem; padding-inline: .5rem; }
+  .plot-bar { grid-template-columns: 1fr; gap: .24rem; padding: .35rem .1rem .24rem; }
+  .plot-rail { height: .55rem; }
+  .plot-value { text-align: center; font-size: .82rem; }
+  .plot-line { gap: .14rem .8rem; }
+  .plot-cutoffs { font-size: .75rem; grid-template-columns: 1.7rem repeat(4,minmax(0,1fr)); }
+  .plot-mark { min-height: 2.3rem; }
+}
+@media (max-width: 360px) {
+  .plot-cutoffs { font-size: .69rem; grid-template-columns: 1.5rem repeat(4,minmax(0,1fr)); }
+  .plot-model { display: block; }
+  .plot-model strong { max-width: none; }
+}
