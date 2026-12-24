@@ -1,4 +1,4 @@
-/* Keep both charts and the table on exactly the same runs, with the baseline pinned. */
+/* Use one filtered result set for the chart overview and the paged table. */
 window.createStandings = ({get, node, renderTable, renderCharts, metricNames, cutoffs}) => {
   const narrow = matchMedia("(max-width: 720px)");
   const search = get("standings-search");
@@ -7,6 +7,7 @@ window.createStandings = ({get, node, renderTable, renderCharts, metricNames, cu
   const direction = get("standings-direction");
   const jump = get("standings-page");
   const chosen = new Set();
+  const chartLimit = 5;
   const collator = new Intl.Collator("en", {numeric: true, sensitivity: "base"});
   const metricLabel = {dice: "Dice", iou: "IoU", precision: "Precision", recall: "Recall"};
   for (const [index, trackName] of ["2D", "3D"].entries()) {
@@ -20,6 +21,7 @@ window.createStandings = ({get, node, renderTable, renderCharts, metricNames, cu
   let comparing = false;
   let mode = "segmentation";
   let visible = [];
+  let plotted = [[], []];
   let rendered = false;
 
   function keyValue(run) {
@@ -149,6 +151,22 @@ window.createStandings = ({get, node, renderTable, renderCharts, metricNames, cu
     const first = page * size;
     const end = Math.min(first + size, filtered.length);
     visible = [...baseline, ...filtered.slice(first, end)];
+    // A run can have very different 2D and 3D ranks. Pick leaders per track
+    // across the filtered set before pagination, never by the combined rank.
+    const ranked = order.value === "rank";
+    let capped = false;
+    plotted = [0, 1].map(index => {
+      const candidates = filtered.filter(run => run.entries[index]);
+      if (ranked) candidates.sort((a, b) => (descending ? -1 : 1) *
+        (a.entries[index].rank - b.entries[index].rank));
+      capped ||= candidates.length > chartLimit;
+      return [...baseline.filter(run => run.entries[index]), ...candidates.slice(0, chartLimit)];
+    });
+    const scope = get("leaderboard-chart-scope");
+    scope.hidden = !capped && !comparing;
+    scope.textContent = comparing ? "Each chart shows the selected runs that scored on that track." :
+      !capped ? "" : ranked && !descending ? "Top " + chartLimit + " per track across all matching runs" :
+      "First " + chartLimit + " per track in the selected order";
     const limited = terms.length || track.value !== "all";
     const count = filtered.length;
     const range = pages > 1 ? (first + 1) + "–" + end + " of " : "";
@@ -174,7 +192,7 @@ window.createStandings = ({get, node, renderTable, renderCharts, metricNames, cu
     get("standings-view").hidden = false;
     get("standings-loading").hidden = true;
     table();
-    renderCharts(visible);
+    renderCharts(plotted, mode);
   }
 
   function toPage(next, scroll = false) {
@@ -186,7 +204,10 @@ window.createStandings = ({get, node, renderTable, renderCharts, metricNames, cu
   function updateMode(next) {
     if (mode === next || !["instance", "segmentation"].includes(next)) return;
     mode = next;
-    if (rendered) table();
+    if (rendered) {
+      table();
+      renderCharts(plotted, mode);
+    }
   }
   document.addEventListener("leaderboard:mode", event => updateMode(event.detail));
   for (const button of document.querySelectorAll("[data-standings-mode]")) {
